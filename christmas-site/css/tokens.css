@@ -1,0 +1,124 @@
+/* ==========================================================================
+   Design tokens — colors, typography, spacing, and the architectural grid.
+   ========================================================================== */
+
+:root {
+  /* Canvas & ink */
+  --color-canvas: #f6f6f2;
+  --color-ink: #1a1d1a;
+  --color-ink-soft: #333834;
+  --color-muted: #6b7169;
+
+  /* Borders & accents */
+  --color-border: #4a5d4e;
+  --color-border-soft: rgba(74, 93, 78, 0.35);
+  --color-gold: #d4a853;
+  --color-crimson: #b84a4a;
+
+  /* Architectural grid overlay */
+  --grid-line: rgba(53, 74, 59, 0.07);
+  --grid-size: 48px;
+
+  /* Typography */
+  --font-display: "Plus Jakarta Sans", "Inter", system-ui, -apple-system,
+    "Segoe UI", sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: "Lora", Georgia, "Times New Roman", serif;
+
+  /* Spacing scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 40px;
+  --space-8: 48px;
+  --section-spacing: clamp(32px, 6vw, 48px);
+
+  /* Layout & shape */
+  --max-content-width: 1080px;
+  --radius-card: 10px;
+  --radius-control: 6px;
+}
+
+/* --------------------------------------------------------------------------
+   Base reset
+   -------------------------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+a,
+button {
+  touch-action: manipulation;
+}
+
+body {
+  min-height: 100vh;
+  color: var(--color-ink-soft);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+
+  /* Warm paper canvas with a subtle 1px architectural grid */
+  background-color: var(--color-canvas);
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: var(--grid-size) var(--grid-size);
+  background-attachment: fixed;
+}
+
+/* Fixed backgrounds can jank or misbehave on touch devices. */
+@media (max-width: 820px), (hover: none) {
+  body {
+    background-attachment: scroll;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Base typography elements
+   -------------------------------------------------------------------------- */
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  margin: 0;
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  line-height: 1.15;
+}
+
+p {
+  margin: 0;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}

@@ -1,0 +1,179 @@
+# Our Christmas — Gift Website
+
+A warm, responsive Christmas gift page built with plain HTML, CSS, and
+JavaScript. There is no build step and nothing to install. It works on phones,
+tablets, and desktops, and respects reduced-motion preferences.
+
+> **The only file you need to edit is `js/content.js`.** Every headline, photo
+> path, memory, and letter paragraph lives there.
+
+## Preview it on your computer
+
+1. Open a terminal in this folder.
+2. Run one of these:
+
+   ```bash
+   python -m http.server 8000
+   # or, with Node.js installed
+   npx serve .
+   ```
+
+3. Open <http://localhost:8000> in your browser.
+
+A local server is needed because the page uses ES modules, which browsers block
+when a file is opened directly from disk.
+
+---
+
+## Update the site in under 2 minutes
+
+Open `js/content.js` in any text editor (Notepad, TextEdit, VS Code). Edit only
+the text **inside quotes**, keep the commas and brackets, and save the file.
+Refresh the browser to see your changes.
+
+### 1. Add a photo
+
+1. Copy the photo into `assets/images/`.
+2. Rename it with lowercase letters, numbers, and hyphens only — for example
+   `paris-2021.jpg` (no spaces).
+3. Point to it from `js/content.js`:
+
+   **Hero photo** — set `hero.photo.src`:
+
+   ```js
+   photo: {
+     src: "assets/images/hero.jpg",
+     alt: "The two of us on Christmas morning",
+     placeholderLabel: "OUR FAVORITE PHOTO TOGETHER (1200 x 500)",
+   },
+   ```
+
+   **A year's photos** — add paths to that year's `photos` array:
+
+   ```js
+   photos: [
+     "assets/images/year-2-trip.jpg",
+     "assets/images/year-2-picnic.jpg",
+   ],
+   ```
+
+4. Save and refresh. Leave `src` as `""` to keep the styled placeholder.
+
+**Photo tips:** JPG, PNG, or WebP all work. Use a wide landscape image for the
+hero (around 1200 × 500), and 4:3 photos for years. Keeping each file under about
+500 KB makes the page load quickly.
+
+### 2. Add a memory
+
+Find the year you want and add a quoted line to its `memories` array:
+
+```js
+{
+  id: "year-2",
+  label: "Year 2 • 2021",
+  title: "Growing Together",
+  memories: [
+    "Our first road trip together",
+    "That rainy picnic we still laugh about",
+  ],
+  photos: [],
+},
+```
+
+Each string becomes a bullet in that year's panel. Add or remove lines freely.
+An empty array shows a warm _"Memories for 2021 coming soon…"_ note.
+
+### 3. Edit the Christmas letter
+
+```js
+letter: {
+  title: "A PERSONAL LETTER FROM ME",
+  preview: "A short teaser shown on the letter card...",
+  paragraphs: [
+    "This is the first paragraph of the full letter.",
+    "This is the second paragraph.",
+  ],
+  signature: "Love always,",
+},
+```
+
+- `preview` is the short text on the card.
+- `paragraphs` is one string per paragraph in the pop-up letter.
+- `signature` is the closing line.
+
+### Quick reference
+
+| What you want to change        | Where in `js/content.js`                   |
+| ------------------------------ | ------------------------------------------ |
+| Brand name                     | `brand`                                    |
+| Headline and intro             | `hero.headline`, `hero.intro`              |
+| Hero photo                     | `hero.photo.src`, `hero.photo.alt`         |
+| Timeline heading and summary   | `journey.title`, `journey.summaryPlaceholder` |
+| Year labels and titles         | `journey.years[].label`, `.title`          |
+| Memories and photos per year   | `journey.years[].memories`, `.photos`      |
+| Letter card and pop-up         | `letter.*`                                 |
+| Footer line                    | `footer`                                   |
+
+> **Golden rule:** edit only the values in `js/content.js`. Leave `index.html`,
+> `css/`, and `js/app.js` alone unless you are changing the design itself.
+
+---
+
+## Add a future section (for a developer)
+
+The site keeps content and markup separate on purpose. To add a new section:
+
+1. Add the data to `SITE_CONTENT` in `js/content.js`.
+2. Add a mount point in `index.html`, e.g.
+   `<section id="favorites" data-favorites></section>`.
+3. Add a small render function in `js/app.js` and call it from `init()`.
+4. Style it in `css/components.css`, reusing the existing design tokens.
+
+Copy the letter or journey section as a starting point. Never place editable
+memories, dates, photo paths, or letter text directly in the HTML.
+
+---
+
+## Deploy free in 3 steps
+
+### Option A — Netlify Drop (fastest)
+
+1. Go to <https://app.netlify.com/drop>.
+2. Drag this whole `christmas-site` folder onto the page.
+3. Wait a few seconds, then open the URL it gives you. You can rename the site in
+   **Site settings**.
+
+### Option B — GitHub Pages
+
+1. Create a free GitHub repository, e.g. `merry-christmas`.
+2. Upload the **contents** of this folder (`index.html`, `css/`, `js/`, and
+   `assets/`) to the repository root: **Add file → Upload files**, drag them in,
+   then **Commit changes**.
+3. In the repository, open **Settings → Pages**. Under **Build and deployment**,
+   choose **Deploy from a branch**, select **main** and **/(root)**, then
+   **Save**. Your link appears at the top after about a minute.
+
+> If the site lives inside a larger repository (as it does here, under
+> `christmas-site/`), either deploy from a separate repository containing only
+> this folder, or use Netlify Drop.
+
+### Share it as a gift
+
+Turn the live link into a QR code with any free generator, print it on a card,
+and test it with your phone camera before printing.
+
+---
+
+## Troubleshooting
+
+- **Blank page** — make sure you opened it through a local server (see above) and
+  check the browser console for a typo in `js/content.js` (missing quote or comma).
+- **A photo does not appear** — check the exact file name, including capitalisation,
+  and confirm the file is inside `assets/images/`.
+- **Changes are not showing** — hard-refresh with `Ctrl + Shift + R`
+  (`Cmd + Shift + R` on Mac).
+- **The letter will not open** — check the console for an error in `js/content.js`.
+
+---
+
+Made with love • Merry Christmas 2026
