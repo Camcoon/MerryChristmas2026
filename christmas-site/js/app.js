@@ -428,14 +428,27 @@ function renderLetter() {
         ><span aria-hidden="true">×</span></button>
 
         <div class="letter-modal__envelope-scene" aria-hidden="true">
-          <div class="letter-modal__envelope">
-            <div class="letter-modal__envelope-back"></div>
-            <div class="letter-modal__envelope-pocket"></div>
-            <div class="letter-modal__envelope-fold letter-modal__envelope-fold--left"></div>
-            <div class="letter-modal__envelope-fold letter-modal__envelope-fold--right"></div>
-            <div class="letter-modal__envelope-fold letter-modal__envelope-fold--bottom"></div>
-            <div class="letter-modal__envelope-flap"></div>
-            <span class="letter-modal__envelope-seal">${WAX_SEAL_ICON}</span>
+          <div class="envelope close">
+            <div class="envelope-body"></div>
+            <div class="envelope-letter">
+              <span class="words line1"></span>
+              <span class="words line2"></span>
+              <span class="words line3"></span>
+              <span class="words line4"></span>
+            </div>
+            <div class="hearts">
+              <span class="heart heart--one"></span>
+              <span class="heart heart--two"></span>
+              <span class="heart heart--three"></span>
+              <span class="heart heart--four"></span>
+            </div>
+            <div class="pocket">
+              <span class="pocket-fold pocket-fold--left"></span>
+              <span class="pocket-fold pocket-fold--right"></span>
+              <span class="pocket-fold pocket-fold--bottom"></span>
+            </div>
+            <div class="flap"></div>
+            <span class="wax-seal">${WAX_SEAL_ICON}</span>
           </div>
         </div>
 
@@ -452,7 +465,8 @@ function renderLetter() {
 function setupLetterModal() {
   const modal = document.querySelector("[data-letter-modal]");
   const dialog = modal?.querySelector(".letter-modal__dialog");
-  if (!modal || !dialog) return;
+  const envelope = modal?.querySelector(".envelope");
+  if (!modal || !dialog || !envelope) return;
 
   const triggers = [...document.querySelectorAll("[data-open-letter]")];
   const closeControls = [...modal.querySelectorAll("[data-letter-close]")];
@@ -478,14 +492,9 @@ function setupLetterModal() {
     if (isOpen()) return;
 
     clearAnimationTimers();
-    modal.classList.remove(
-      "is-open",
-      "is-unsealing",
-      "is-flap-open",
-      "is-flap-behind",
-      "is-letter-rising",
-      "is-reading",
-    );
+    modal.classList.remove("is-open", "is-reading");
+    envelope.classList.remove("open", "is-rising");
+    envelope.classList.add("close");
 
     lastFocused =
       trigger instanceof HTMLElement ? trigger : document.activeElement;
@@ -506,16 +515,17 @@ function setupLetterModal() {
       return;
     }
 
-    scheduleAnimationState("is-unsealing", 300);
-    scheduleAnimationState("is-flap-open", 550);
-    scheduleAnimationState("is-flap-behind", 800);
-    scheduleAnimationState("is-letter-rising", 950);
-    scheduleAnimationState("is-reading", 1400);
+    scheduleAnimation(() => {
+      envelope.classList.remove("close");
+      envelope.classList.add("open");
+    }, 180);
+    scheduleAnimation(() => envelope.classList.add("is-rising"), 450);
+    scheduleAnimation(() => modal.classList.add("is-reading"), 1250);
   }
 
-  function scheduleAnimationState(state, delay) {
+  function scheduleAnimation(callback, delay) {
     const timer = window.setTimeout(() => {
-      if (isOpen()) modal.classList.add(state);
+      if (isOpen()) callback();
     }, delay);
     animationTimers.push(timer);
   }
@@ -530,14 +540,9 @@ function setupLetterModal() {
 
     clearAnimationTimers();
     modal.hidden = true;
-    modal.classList.remove(
-      "is-open",
-      "is-unsealing",
-      "is-flap-open",
-      "is-flap-behind",
-      "is-letter-rising",
-      "is-reading",
-    );
+    modal.classList.remove("is-open", "is-reading");
+    envelope.classList.remove("open", "is-rising");
+    envelope.classList.add("close");
     document.body.classList.remove("is-modal-open");
     pageRegions.forEach((region) => {
       region.inert = false;
