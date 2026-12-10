@@ -431,6 +431,7 @@ function renderLetter() {
           <div class="envelope close">
             <div class="envelope-body"></div>
             <div class="envelope-letter">
+              <span class="preview-title">${SITE_CONTENT.letter.greeting}</span>
               <span class="words line1"></span>
               <span class="words line2"></span>
               <span class="words line3"></span>

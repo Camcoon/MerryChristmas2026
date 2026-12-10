@@ -16,10 +16,12 @@
   --color-crimson: #8f2430;
   --color-crimson-dark: #6f1822;
   --color-pine: #1b3b2b;
-  --color-envelope-interior: #142e21;
-  --color-envelope-fold: #a62c3b;
-  --color-envelope-pocket: #7d1e29;
-  --color-envelope-flap: #8f2430;
+  --color-envelope-interior: #5c141e;
+  --color-envelope-fold: #a82636;
+  --color-envelope-pocket: #851d2a;
+  --color-envelope-flap: #94202e;
+  --color-envelope-paper: #faf6f0;
+  --color-envelope-ink: #23352a;
   --color-snow: #fffdf8;
 
   /* Subtle paper and linen texture */

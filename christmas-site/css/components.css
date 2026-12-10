@@ -451,6 +451,7 @@ body.is-modal-open {
   inset: 0;
   background-color: rgba(26, 29, 26, 0.45);
   backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
 }
 
 .letter-modal__dialog {
@@ -713,7 +714,9 @@ body.is-modal-open {
    -------------------------------------------------------------------------- */
 
 .hero {
+  min-height: min(620px, calc(100vh - 90px));
   min-height: min(620px, calc(100svh - 90px));
+  min-height: min(620px, calc(100dvh - 90px));
 }
 
 .hero__headline {
@@ -1362,9 +1365,12 @@ body.is-modal-open {
   position: relative;
   width: 280px;
   height: 180px;
+  background-color: var(--color-envelope-interior, #5c141e);
+  opacity: 1;
   perspective: 900px;
   overflow: visible;
   transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
   filter: drop-shadow(0 18px 18px rgba(27, 59, 43, 0.2));
 }
 
@@ -1372,9 +1378,9 @@ body.is-modal-open {
   position: absolute;
   inset: 0;
   z-index: 0;
-  border: 1px solid rgba(200, 162, 83, 0.82);
-  background: var(--color-envelope-interior);
-  box-shadow: inset 0 0 0 4px rgba(255, 253, 248, 0.08);
+  border: 1px solid #c8a253;
+  background-color: var(--color-envelope-interior, #5c141e);
+  opacity: 1;
 }
 
 .envelope-letter {
@@ -1389,8 +1395,9 @@ body.is-modal-open {
   align-items: center;
   gap: 9px;
   padding-top: 28px;
-  border: 1px solid rgba(200, 162, 83, 0.62);
-  background: linear-gradient(160deg, var(--color-snow), var(--color-canvas));
+  border: 1px solid #c8a253;
+  background-color: var(--color-envelope-paper, #faf6f0);
+  opacity: 1;
   box-shadow: 0 2px 8px rgba(15, 32, 22, 0.12);
   transform: translateY(0);
   transition: transform 0.4s 0.28s cubic-bezier(0.22, 1, 0.36, 1);
@@ -1401,7 +1408,20 @@ body.is-modal-open {
   width: 64%;
   height: 2px;
   border-radius: 2px;
-  background: rgba(143, 36, 48, 0.24);
+  background-color: var(--color-envelope-ink, #23352a);
+  opacity: 1;
+}
+
+.preview-title {
+  max-width: 88%;
+  overflow: hidden;
+  color: var(--color-envelope-ink, #23352a);
+  font-family: var(--font-script, cursive);
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .line1,
@@ -1423,39 +1443,29 @@ body.is-modal-open {
   inset: 0;
   z-index: 3;
   overflow: visible;
+  background-color: var(--color-envelope-pocket, #851d2a);
+  clip-path: polygon(0 0, 50% 50%, 100% 0, 100% 100%, 0 100%);
+  opacity: 1;
 }
 
 .pocket-fold {
   position: absolute;
-  width: 0;
-  height: 0;
-  filter: drop-shadow(0 0 1px rgba(255, 253, 248, 0.45));
+  inset: 0;
+  background-color: var(--color-envelope-fold, #a82636);
+  opacity: 1;
 }
 
 .pocket-fold--left {
-  top: 0;
-  left: 0;
-  border-top: 90px solid transparent;
-  border-right: 140px solid transparent;
-  border-bottom: 90px solid transparent;
-  border-left: 140px solid var(--color-envelope-fold);
+  clip-path: polygon(0 0, 50% 50%, 0 100%);
 }
 
 .pocket-fold--right {
-  top: 0;
-  right: 0;
-  border-top: 90px solid transparent;
-  border-right: 140px solid var(--color-envelope-fold);
-  border-bottom: 90px solid transparent;
-  border-left: 140px solid transparent;
+  clip-path: polygon(100% 0, 50% 50%, 100% 100%);
 }
 
 .pocket-fold--bottom {
-  bottom: 0;
-  left: 0;
-  border-right: 140px solid transparent;
-  border-bottom: 90px solid var(--color-envelope-pocket);
-  border-left: 140px solid transparent;
+  background-color: var(--color-envelope-pocket, #851d2a);
+  clip-path: polygon(0 100%, 50% 50%, 100% 100%);
 }
 
 .flap {
@@ -1463,15 +1473,17 @@ body.is-modal-open {
   top: 0;
   left: 0;
   z-index: 5;
-  width: 0;
-  height: 0;
-  border-top: 90px solid var(--color-envelope-flap);
-  border-right: 140px solid transparent;
-  border-left: 140px solid transparent;
+  width: 100%;
+  height: 100%;
+  background-color: var(--color-envelope-flap, #94202e);
+  clip-path: polygon(0 0, 100% 0, 50% 50%);
+  opacity: 1;
   transform: rotateX(0deg);
   transform-origin: top center;
   transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
   backface-visibility: visible;
+  -webkit-backface-visibility: visible;
   transition: transform 0.4s ease, z-index 0.1s 0.2s;
 }
 
@@ -1614,7 +1626,7 @@ body.is-modal-open {
   display: flex;
   width: min(280px, 76vw);
   height: min(420px, calc(100% - 48px));
-  max-height: calc(100% - 32px);
+  max-height: calc(100dvh - 4rem);
   flex-direction: column;
   overflow-x: hidden;
   overflow-y: auto;
@@ -1697,8 +1709,8 @@ body.is-modal-open {
 
 .letter-modal.is-reading .letter-modal__paper {
   width: 100%;
-  height: 100%;
-  max-height: 100%;
+  height: min(100%, calc(100dvh - 4rem));
+  max-height: calc(100dvh - 4rem);
   padding: clamp(34px, 6vw, 56px) clamp(24px, 8vw, 64px);
   border-radius: 6px;
   box-shadow: 0 30px 90px rgba(27, 59, 43, 0.28);
@@ -1745,7 +1757,7 @@ body.is-modal-open {
     z-index: 6;
     width: 100%;
     height: 100%;
-    max-height: 100%;
+    max-height: calc(100dvh - 4rem);
     opacity: 1;
     pointer-events: auto;
     transform: translate(-50%, -50%) scale(1);
