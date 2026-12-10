@@ -4,26 +4,29 @@
 
 :root {
   /* Canvas & ink */
-  --color-canvas: #f6f6f2;
-  --color-ink: #1a1d1a;
-  --color-ink-soft: #333834;
-  --color-muted: #6b7169;
+  --color-canvas: #faf6f0;
+  --color-ink: #1b3b2b;
+  --color-ink-soft: #35473b;
+  --color-muted: #667267;
 
   /* Borders & accents */
-  --color-border: #4a5d4e;
-  --color-border-soft: rgba(74, 93, 78, 0.35);
-  --color-gold: #d4a853;
-  --color-crimson: #b84a4a;
+  --color-border: #7f927f;
+  --color-border-soft: rgba(27, 59, 43, 0.18);
+  --color-gold: #c8a253;
+  --color-crimson: #8f2430;
+  --color-crimson-dark: #6f1822;
+  --color-pine: #1b3b2b;
+  --color-snow: #fffdf8;
 
-  /* Architectural grid overlay */
-  --grid-line: rgba(53, 74, 59, 0.07);
-  --grid-size: 48px;
+  /* Subtle paper and linen texture */
+  --paper-speck: rgba(27, 59, 43, 0.035);
+  --paper-warmth: rgba(200, 162, 83, 0.055);
 
   /* Typography */
-  --font-display: "Plus Jakarta Sans", "Inter", system-ui, -apple-system,
-    "Segoe UI", sans-serif;
-  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-serif: "Lora", Georgia, "Times New Roman", serif;
+  --font-display: "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-body: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  --font-serif: "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-script: "Caveat", "Segoe Print", cursive;
 
   /* Spacing scale */
   --space-1: 4px;
@@ -77,12 +80,24 @@ body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 
-  /* Warm paper canvas with a subtle 1px architectural grid */
+  /* Warm paper canvas with a subtle linen grain */
   background-color: var(--color-canvas);
   background-image:
-    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-  background-size: var(--grid-size) var(--grid-size);
+    radial-gradient(
+      circle at 20% 30%,
+      var(--paper-speck) 0 0.7px,
+      transparent 0.8px
+    ),
+    radial-gradient(
+      circle at 80% 70%,
+      var(--paper-warmth) 0 0.8px,
+      transparent 0.9px
+    ),
+    linear-gradient(120deg, rgba(255, 255, 255, 0.35), transparent 45%);
+  background-size:
+    7px 7px,
+    11px 11px,
+    100% 100%;
   background-attachment: fixed;
 }
 

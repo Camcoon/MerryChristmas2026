@@ -35,7 +35,7 @@ Refresh the browser to see your changes.
 
 1. Copy the photo into `assets/images/`.
 2. Rename it with lowercase letters, numbers, and hyphens only — for example
-   `paris-2021.jpg` (no spaces).
+   `paris-2023.jpg` (no spaces).
 3. Point to it from `js/content.js`:
 
    **Hero photo** — set `hero.photo.src`:
@@ -70,8 +70,8 @@ Find the year you want and add a quoted line to its `memories` array:
 ```js
 {
   id: "year-2",
-  label: "Year 2 • 2021",
-  title: "Growing Together",
+  label: "2023",
+  title: "Favorite Moments",
   memories: [
     "Our first road trip together",
     "That rainy picnic we still laugh about",
@@ -81,7 +81,7 @@ Find the year you want and add a quoted line to its `memories` array:
 ```
 
 Each string becomes a bullet in that year's panel. Add or remove lines freely.
-An empty array shows a warm _"Memories for 2021 coming soon…"_ note.
+An empty array shows a warm _"Memories for 2023 coming soon…"_ note.
 
 ### 3. Edit the Christmas letter
 
@@ -103,16 +103,16 @@ letter: {
 
 ### Quick reference
 
-| What you want to change        | Where in `js/content.js`                   |
-| ------------------------------ | ------------------------------------------ |
-| Brand name                     | `brand`                                    |
-| Headline and intro             | `hero.headline`, `hero.intro`              |
-| Hero photo                     | `hero.photo.src`, `hero.photo.alt`         |
-| Timeline heading and summary   | `journey.title`, `journey.summaryPlaceholder` |
-| Year labels and titles         | `journey.years[].label`, `.title`          |
-| Memories and photos per year   | `journey.years[].memories`, `.photos`      |
-| Letter card and pop-up         | `letter.*`                                 |
-| Footer line                    | `footer`                                   |
+| What you want to change      | Where in `js/content.js`                      |
+| ---------------------------- | --------------------------------------------- |
+| Brand name                   | `brand`                                       |
+| Headline and intro           | `hero.headline`, `hero.intro`                 |
+| Hero photo                   | `hero.photo.src`, `hero.photo.alt`            |
+| Timeline heading and summary | `journey.title`, `journey.summaryPlaceholder` |
+| Year labels and titles       | `journey.years[].label`, `.title`             |
+| Memories and photos per year | `journey.years[].memories`, `.photos`         |
+| Letter card and pop-up       | `letter.*`                                    |
+| Footer line                  | `footer`                                      |
 
 > **Golden rule:** edit only the values in `js/content.js`. Leave `index.html`,
 > `css/`, and `js/app.js` alone unless you are changing the design itself.

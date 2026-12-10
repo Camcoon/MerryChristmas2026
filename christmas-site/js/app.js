@@ -48,10 +48,25 @@ const CAMERA_ICON = `
     aria-hidden="true"
     focusable="false"
   >
-    <path
-      d="M4 8.75A1.75 1.75 0 0 1 5.75 7h1.4l1-1.45A1.75 1.75 0 0 1 9.6 4.8h4.8a1.75 1.75 0 0 1 1.45.75l1 1.45h1.4A1.75 1.75 0 0 1 20 8.75v7.5A1.75 1.75 0 0 1 18.25 18H5.75A1.75 1.75 0 0 1 4 16.25z"
-    />
+    <path d="M4 8.75A1.75 1.75 0 0 1 5.75 7h1.4l1-1.45A1.75 1.75 0 0 1 9.6 4.8h4.8a1.75 1.75 0 0 1 1.45.75l1 1.45h1.4A1.75 1.75 0 0 1 20 8.75v7.5A1.75 1.75 0 0 1 18.25 18H5.75A1.75 1.75 0 0 1 4 16.25z" />
     <circle cx="12" cy="12.25" r="3.1" />
+  </svg>`;
+
+const HOLLY_ICON = `
+  <svg viewBox="0 0 28 28" aria-hidden="true" focusable="false">
+    <path d="M14 15c-4.2-1-6.7-3.8-7.7-8.2 4.3.3 7.2 2.2 8.8 5.7 1.2-4.2 3.8-7.1 7.9-8.5-.1 4.7-2 7.7-5.8 9.4 3.2.7 5.8 2.7 7.7 6-4.6 1-8.2-.3-10.8-3.9-1.7 3.4-4.7 5.4-9.1 5.9.2-3.8 2.2-6.6 6-8.1Z" fill="currentColor"/>
+    <circle cx="14.2" cy="12.8" r="2.3" fill="var(--color-crimson)"/>
+  </svg>`;
+
+const PINE_ICON = `
+  <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+    <path d="M24 43V10M24 18l-8-7M24 24l-11-5M24 30l-12-4M24 36l-9-3M24 18l8-7M24 24l11-5M24 30l12-4M24 36l9-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+  </svg>`;
+
+const WAX_SEAL_ICON = `
+  <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+    <path d="M32 9c5 0 8-3 12 0 5 3 2 8 6 12 4 4 9 3 9 8 0 5-5 7-7 12-2 5 1 9-4 11-5 2-8-2-12-1-5 1-8 5-13 2-4-3-1-8-4-12-3-5-8-5-8-10 0-5 6-7 8-11 2-5-1-9 4-11 4-2 7 2 9 0Z" fill="var(--color-crimson)" stroke="var(--color-crimson-dark)" stroke-width="2"/>
+    <path d="M32 42c-7-4-11-9-11-14 0-4 5-7 11-2 6-5 11-2 11 2 0 5-4 10-11 14Z" fill="none" stroke="var(--color-gold)" stroke-width="2.4" stroke-linejoin="round"/>
   </svg>`;
 
 /* -------------------------------------------------------------------------- */
@@ -65,14 +80,18 @@ function renderHeader() {
   header.innerHTML = `
     <div class="site-header__inner">
       <a class="brand" href="#home" aria-label="${SITE_CONTENT.brand} — home">
-        <span class="brand__icon" aria-hidden="true">${SPARKLE_ICON}</span>
+        <span class="brand__icon" aria-hidden="true">${HOLLY_ICON}</span>
         <span class="brand__text">${SITE_CONTENT.brand}</span>
       </a>
 
       <nav class="site-nav" aria-label="Primary">
         <a class="site-nav__link" href="#home">Home</a>
         <span class="site-nav__dot" aria-hidden="true">•</span>
-        <a class="site-nav__link" href="#journey">Our Six Year Journey</a>
+        <a class="site-nav__link" href="#journey">Our Journey</a>
+        <button class="snow-toggle" type="button" aria-label="Turn snow off" aria-pressed="true" data-snow-toggle>
+          <span class="snow-toggle__dot" aria-hidden="true"></span>
+          <span data-snow-label>Snow: On</span>
+        </button>
       </nav>
     </div>`;
 }
@@ -159,14 +178,19 @@ function renderHero() {
     </div>
 
     <div class="hero__media">
-      <div class="hero__photo" data-hero-photo></div>
+      <figure class="hero__polaroid">
+        <span class="hero__corner hero__corner--top" aria-hidden="true">✦</span>
+        <span class="hero__corner hero__corner--bottom" aria-hidden="true">❋</span>
+        <div class="hero__photo" data-hero-photo></div>
+        <figcaption>Our favorite Christmas memory</figcaption>
+      </figure>
     </div>`;
 
   renderHeroPhoto(photo);
 }
 
 /* -------------------------------------------------------------------------- */
-/*  Six-year journey                                                          */
+/*  Journey timeline                                                          */
 /* -------------------------------------------------------------------------- */
 
 const JOURNEY_STATE = {
@@ -236,7 +260,7 @@ function renderJourney() {
             data-year-id="${year.id}"
             aria-controls="journey-detail"
             aria-expanded="false"
-          >${year.label}</button>`,
+          ><span class="timeline__ornament timeline__ornament--${year.id}"><span class="timeline__ornament-cap" aria-hidden="true"></span><span class="timeline__ornament-body" aria-hidden="true"></span></span><span class="timeline__year">${year.label}</span></button>`,
           )
           .join('<span class="timeline__connector" aria-hidden="true"></span>')}
       </div>
@@ -253,7 +277,7 @@ function renderJourney() {
         class="journey-full"
         id="journey-full"
         role="region"
-        aria-label="Full six year timeline"
+        aria-label="Full timeline from 2022 through 2026"
         hidden
       ></div>
 
@@ -314,7 +338,9 @@ function bindJourney() {
     if (detail.hidden) return;
     if (!window.matchMedia("(max-width: 1024px)").matches) return;
 
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
     requestAnimationFrame(() => {
       detail.scrollIntoView({
         behavior: reduceMotion ? "auto" : "smooth",
@@ -358,10 +384,14 @@ function renderLetter() {
   const modalRoot = document.querySelector("[data-letter-modal-root]");
   if (!mount || !modalRoot) return;
 
-  const { title, preview, paragraphs, signature } = SITE_CONTENT.letter;
+  const { title, preview } = SITE_CONTENT.letter;
 
   mount.innerHTML = `
     <div class="letter-card">
+      <div class="letter-card__stamp" aria-hidden="true">
+        <span>PINE</span>
+        <strong>25</strong>
+      </div>
       <button
         class="letter-card__hit"
         type="button"
@@ -370,11 +400,11 @@ function renderLetter() {
         aria-haspopup="dialog"
         aria-controls="letter-modal"
       ></button>
-      <span class="letter-card__icon" aria-hidden="true">${LETTER_ICON}</span>
+      <span class="letter-card__seal" aria-hidden="true">${WAX_SEAL_ICON}</span>
       <h2 class="letter-card__title" id="letter-title">${title}</h2>
       <p class="letter-card__preview">${preview}</p>
       <span class="letter-card__cta" aria-hidden="true">
-        Read the full letter
+        Click to open
         <span class="button__icon">→</span>
       </span>
     </div>`;
@@ -390,23 +420,31 @@ function renderLetter() {
         aria-describedby="letter-modal-body"
         tabindex="-1"
       >
-        <div class="letter-modal__header">
-          <span class="letter-modal__icon" aria-hidden="true">${LETTER_ICON}</span>
-          <h2 class="letter-modal__title" id="letter-modal-title">${title}</h2>
-          <button
-            class="letter-modal__close"
-            type="button"
-            data-letter-close
-            aria-label="Close letter"
-          >
-            <span aria-hidden="true">×</span>
-          </button>
+        <button
+          class="letter-modal__close"
+          type="button"
+          data-letter-close
+          aria-label="Close letter"
+        ><span aria-hidden="true">×</span></button>
+
+        <div class="letter-modal__envelope-scene" aria-hidden="true">
+          <div class="letter-modal__envelope">
+            <div class="letter-modal__envelope-back"></div>
+            <div class="letter-modal__envelope-pocket"></div>
+            <div class="letter-modal__envelope-fold letter-modal__envelope-fold--left"></div>
+            <div class="letter-modal__envelope-fold letter-modal__envelope-fold--right"></div>
+            <div class="letter-modal__envelope-fold letter-modal__envelope-fold--bottom"></div>
+            <div class="letter-modal__envelope-flap"></div>
+            <span class="letter-modal__envelope-seal">${WAX_SEAL_ICON}</span>
+          </div>
         </div>
 
-        <div class="letter-modal__body" id="letter-modal-body">
-          ${paragraphs.map((paragraph) => `<p>${paragraph}</p>`).join("")}
-          <p class="letter-modal__signature">${signature}</p>
-        </div>
+        <article class="letter-modal__paper" id="letter-modal-body" tabindex="0">
+          <h2 class="letter-modal__title" id="letter-modal-title">${title}</h2>
+          <p class="letter-modal__greeting">${SITE_CONTENT.letter.greeting}</p>
+          ${SITE_CONTENT.letter.paragraphs.map((paragraph) => `<p>${paragraph}</p>`).join("")}
+          <p class="letter-modal__signature">${SITE_CONTENT.letter.signature}</p>
+        </article>
       </div>
     </div>`;
 }
@@ -418,8 +456,11 @@ function setupLetterModal() {
 
   const triggers = [...document.querySelectorAll("[data-open-letter]")];
   const closeControls = [...modal.querySelectorAll("[data-letter-close]")];
-  const pageRegions = [...document.querySelectorAll("body > header, body > main, body > footer")];
+  const pageRegions = [
+    ...document.querySelectorAll("body > header, body > main, body > footer"),
+  ];
   let lastFocused = null;
+  let animationTimers = [];
 
   function isOpen() {
     return !modal.hidden;
@@ -434,24 +475,69 @@ function setupLetterModal() {
   }
 
   function openModal(trigger) {
-    lastFocused = trigger instanceof HTMLElement ? trigger : document.activeElement;
+    if (isOpen()) return;
+
+    clearAnimationTimers();
+    modal.classList.remove(
+      "is-open",
+      "is-unsealing",
+      "is-flap-open",
+      "is-flap-behind",
+      "is-letter-rising",
+      "is-reading",
+    );
+
+    lastFocused =
+      trigger instanceof HTMLElement ? trigger : document.activeElement;
     pageRegions.forEach((region) => {
       region.inert = true;
     });
     modal.hidden = false;
     document.body.classList.add("is-modal-open");
 
-    const letterBody = modal.querySelector(".letter-modal__body");
+    const letterBody = modal.querySelector(".letter-modal__paper");
     if (letterBody) letterBody.scrollTop = 0;
 
-    const closeButton = modal.querySelector(".letter-modal__close");
-    (closeButton ?? dialog).focus();
+    modal.classList.add("is-open");
+    modal.querySelector(".letter-modal__close")?.focus();
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      modal.classList.add("is-reading");
+      return;
+    }
+
+    scheduleAnimationState("is-unsealing", 300);
+    scheduleAnimationState("is-flap-open", 550);
+    scheduleAnimationState("is-flap-behind", 800);
+    scheduleAnimationState("is-letter-rising", 950);
+    scheduleAnimationState("is-reading", 1400);
+  }
+
+  function scheduleAnimationState(state, delay) {
+    const timer = window.setTimeout(() => {
+      if (isOpen()) modal.classList.add(state);
+    }, delay);
+    animationTimers.push(timer);
+  }
+
+  function clearAnimationTimers() {
+    animationTimers.forEach((timer) => window.clearTimeout(timer));
+    animationTimers = [];
   }
 
   function closeModal() {
     if (!isOpen()) return;
 
+    clearAnimationTimers();
     modal.hidden = true;
+    modal.classList.remove(
+      "is-open",
+      "is-unsealing",
+      "is-flap-open",
+      "is-flap-behind",
+      "is-letter-rising",
+      "is-reading",
+    );
     document.body.classList.remove("is-modal-open");
     pageRegions.forEach((region) => {
       region.inert = false;
@@ -459,23 +545,18 @@ function setupLetterModal() {
 
     const target = lastFocused;
     lastFocused = null;
-    if (target && document.contains(target) && typeof target.focus === "function") {
+    if (
+      target &&
+      document.contains(target) &&
+      typeof target.focus === "function"
+    ) {
       target.focus();
     }
   }
 
   triggers.forEach((trigger) => {
     trigger.addEventListener("click", (event) => {
-      const href = trigger.getAttribute("href");
-
-      if (href && href.startsWith("#")) {
-        const target = document.querySelector(href);
-        if (target) {
-          event.preventDefault();
-          target.scrollIntoView({ behavior: "auto", block: "start" });
-        }
-      }
-
+      event.preventDefault();
       openModal(trigger);
     });
   });
@@ -519,6 +600,125 @@ function setupLetterModal() {
 }
 
 /* -------------------------------------------------------------------------- */
+/*  Ambient snowfall                                                          */
+/* -------------------------------------------------------------------------- */
+
+function setupSnowfall() {
+  const toggle = document.querySelector("[data-snow-toggle]");
+  const label = document.querySelector("[data-snow-label]");
+  if (!toggle) return;
+
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let canvas = null;
+  let context = null;
+  let flakes = [];
+  let animationFrame = null;
+  let enabled = !reduceMotion.matches;
+
+  function resizeCanvas() {
+    if (!canvas) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = window.innerWidth * dpr;
+    canvas.height = window.innerHeight * dpr;
+    canvas.style.width = `${window.innerWidth}px`;
+    canvas.style.height = `${window.innerHeight}px`;
+    context.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function createFlakes() {
+    const count = Math.min(
+      72,
+      Math.max(28, Math.floor(window.innerWidth / 20)),
+    );
+    flakes = Array.from({ length: count }, () => ({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      radius: 0.8 + Math.random() * 1.8,
+      speed: 0.18 + Math.random() * 0.52,
+      drift: (Math.random() - 0.5) * 0.18,
+      opacity: 0.24 + Math.random() * 0.42,
+    }));
+  }
+
+  function draw() {
+    if (!context || !enabled) return;
+    context.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+    flakes.forEach((flake) => {
+      flake.y += flake.speed;
+      flake.x += flake.drift;
+
+      if (flake.y > window.innerHeight + 4) {
+        flake.y = -4;
+        flake.x = Math.random() * window.innerWidth;
+      }
+      if (flake.x > window.innerWidth + 4) flake.x = -4;
+      if (flake.x < -4) flake.x = window.innerWidth + 4;
+
+      context.beginPath();
+      context.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
+      context.fillStyle = `rgba(255, 253, 248, ${flake.opacity})`;
+      context.fill();
+    });
+
+    animationFrame = window.requestAnimationFrame(draw);
+  }
+
+  function stop() {
+    enabled = false;
+    if (animationFrame) window.cancelAnimationFrame(animationFrame);
+    animationFrame = null;
+    if (context && canvas)
+      context.clearRect(0, 0, window.innerWidth, window.innerHeight);
+  }
+
+  function start() {
+    if (reduceMotion.matches) return;
+    enabled = true;
+    if (!canvas) {
+      canvas = document.createElement("canvas");
+      canvas.className = "snow-canvas";
+      canvas.setAttribute("aria-hidden", "true");
+      document.body.appendChild(canvas);
+      context = canvas.getContext("2d");
+      resizeCanvas();
+      createFlakes();
+    }
+    if (!animationFrame) draw();
+  }
+
+  function paintToggle() {
+    toggle.setAttribute("aria-pressed", String(enabled));
+    toggle.setAttribute(
+      "aria-label",
+      enabled ? "Turn snow off" : "Turn snow on",
+    );
+    if (label) label.textContent = enabled ? "Snow: On" : "Snow: Off";
+  }
+
+  toggle.addEventListener("click", () => {
+    if (enabled) stop();
+    else start();
+    paintToggle();
+  });
+
+  window.addEventListener("resize", () => {
+    if (canvas) {
+      resizeCanvas();
+      createFlakes();
+    }
+  });
+
+  reduceMotion.addEventListener("change", (event) => {
+    if (event.matches) stop();
+    paintToggle();
+  });
+
+  if (enabled) start();
+  paintToggle();
+}
+
+/* -------------------------------------------------------------------------- */
 /*  Footer                                                                    */
 /* -------------------------------------------------------------------------- */
 
@@ -528,6 +728,7 @@ function renderFooter() {
 
   footer.innerHTML = `
     <div class="site-footer__inner">
+      <div class="site-footer__divider" aria-hidden="true">${PINE_ICON}</div>
       <p>${SITE_CONTENT.footer}</p>
     </div>`;
 }
@@ -543,6 +744,7 @@ function init() {
   renderLetter();
   renderFooter();
   setupLetterModal();
+  setupSnowfall();
 }
 
 init();
