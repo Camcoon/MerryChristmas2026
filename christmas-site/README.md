@@ -9,16 +9,17 @@ tablets, and desktops, and respects reduced-motion preferences.
 
 ## Preview it on your computer
 
-1. Open a terminal in this folder.
-2. Run one of these:
+1. Open a terminal in this folder (`christmas-site/`).
+2. Start a server on port 3000:
 
    ```bash
-   python -m http.server 8000
+   python -m http.server 3000
+   # macOS / Linux: python3 -m http.server 3000
    # or, with Node.js installed
    npx serve .
    ```
 
-3. Open <http://localhost:8000> in your browser.
+3. Open <http://localhost:3000> in your browser.
 
 A local server is needed because the page uses ES modules, which browsers block
 when a file is opened directly from disk.

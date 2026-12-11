@@ -52,11 +52,14 @@ modules, so you only need a local web server.
 > ES modules don't load from `file://`, so don't double-click `index.html`.
 > Serve the folder over HTTP instead.
 
+The whole app is `christmas-site/`: `index.html`, `css/`, and `js/` (including
+`js/content.js`). Start the server from the folder that contains `index.html`.
+
 **1. Open a terminal in the project root** (`Christmas/`).
 
-**2. Start a local web server.**
+**2. Move into the site folder and start a server on port 3000.**
 
-Windows (PowerShell):
+Windows:
 
 ```powershell
 cd christmas-site
@@ -70,17 +73,17 @@ cd christmas-site
 python3 -m http.server 3000
 ```
 
-Or, from the project root without changing folders (Node):
+If Python isn't installed, this does the same thing with Node.js:
 
 ```bash
 npx serve christmas-site
 ```
 
-**3. Open the app** at [http://localhost:3000](http://localhost:3000)
-(or whichever port the server prints).
+**3. Open the app** at [http://localhost:3000](http://localhost:3000).
 
-**Stop the server** with `Ctrl+C`. If the port is already in use, pick another
-one, e.g. `python -m http.server 8000`.
+Leave the terminal open while you use the site. **Stop the server** with
+`Ctrl+C`. If port 3000 is already taken, use another port and open that one
+instead, e.g. `python -m http.server 8000` → <http://localhost:8000>.
 
 ## Make it yours
 
