@@ -132,11 +132,15 @@ function renderHeroPhoto(photo) {
   mount.innerHTML = photoPlaceholderMarkup(photo);
   mount.dataset.photoState = "placeholder";
 
-  if (!photo.src) return;
+  const [heroPhoto] = normalisePhotos(window.HERO_IMAGES);
+  const src = heroPhoto?.src ?? photo.src;
+  const alt = heroPhoto?.alt ?? photo.alt;
+
+  if (!src) return;
 
   const img = new Image();
   img.className = "hero__photo-img";
-  img.alt = photo.alt ?? "";
+  img.alt = alt ?? "";
   img.decoding = "async";
 
   img.addEventListener("load", () => {
@@ -149,7 +153,7 @@ function renderHeroPhoto(photo) {
   });
 
   mount.dataset.photoState = "loading";
-  img.src = photo.src;
+  img.src = src;
 }
 
 function renderHero() {
@@ -202,6 +206,261 @@ function yearShortLabel(year) {
   return year.label.split("•").pop().trim();
 }
 
+/* -------------------------------------------------------------------------- */
+/*  Globe photo manifest & lightbox                                           */
+/* -------------------------------------------------------------------------- */
+
+/** Keeps only well-formed `{ src, alt }` entries from a manifest array. */
+function normalisePhotos(value) {
+  if (!Array.isArray(value)) return [];
+
+  return value
+    .filter((photo) => photo && typeof photo.src === "string" && photo.src)
+    .map((photo) => ({
+      src: photo.src,
+      alt: typeof photo.alt === "string" ? photo.alt : "",
+    }));
+}
+
+/** The key window.GLOBE_IMAGES uses for a timeline year. */
+function globeYearKey(year) {
+  return year.globeYear ?? yearShortLabel(year);
+}
+
+/** Manifest photos for a year, falling back to content.js `photos`. */
+function yearPhotos(year) {
+  const manifest = normalisePhotos(window.GLOBE_IMAGES?.[globeYearKey(year)]);
+  if (manifest.length > 0) return manifest;
+
+  return normalisePhotos(
+    (year.photos ?? []).map((src) => ({ src, alt: `${year.title} photo` })),
+  );
+}
+
+function escapeAttribute(value) {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function yearGalleryMarkup(year) {
+  const label = yearShortLabel(year);
+  const photos = yearPhotos(year);
+
+  if (photos.length === 0) {
+    return `
+      <div class="year-gallery-empty">
+        <p class="year-gallery-empty__title">No photos for ${label} yet</p>
+        <p class="year-gallery-empty__hint">
+          Drop images into <code>assets/images/globes/${label}/</code>, then run
+          <code>node christmas-site/scripts/sync-globe-images.js</code>.
+        </p>
+      </div>`;
+  }
+
+  const canEnlarge = photos.length > 1;
+
+  return `
+    <div
+      class="year-gallery${photos.length === 1 ? " year-gallery--single" : ""}"
+      data-gallery-year="${escapeAttribute(globeYearKey(year))}"
+      role="group"
+      aria-label="Photos from ${label}"
+    >
+      ${photos
+        .map((photo, index) => {
+          const image = `<img class="year-gallery__img" src="${escapeAttribute(
+            photo.src,
+          )}" alt="${escapeAttribute(photo.alt)}" loading="lazy" decoding="async" />`;
+
+          const content = canEnlarge
+            ? `<button
+                 class="year-gallery__button"
+                 type="button"
+                 data-gallery-index="${index}"
+                 aria-label="Enlarge photo ${index + 1} of ${photos.length} from ${label}"
+               >${image}</button>`
+            : image;
+
+          return `<figure class="year-gallery__frame">${content}</figure>`;
+        })
+        .join("")}
+    </div>`;
+}
+
+let openPhotoLightbox = null;
+
+function setupPhotoLightbox() {
+  const root = document.createElement("div");
+  root.className = "photo-lightbox";
+  root.dataset.photoLightbox = "";
+  root.hidden = true;
+  root.innerHTML = `
+    <div class="photo-lightbox__backdrop" data-lightbox-close aria-hidden="true"></div>
+    <div
+      class="photo-lightbox__dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="photo-lightbox-caption"
+      tabindex="-1"
+    >
+      <button
+        class="photo-lightbox__close"
+        type="button"
+        data-lightbox-close
+        aria-label="Close photo"
+      ><span aria-hidden="true">×</span></button>
+      <button
+        class="photo-lightbox__nav photo-lightbox__nav--prev"
+        type="button"
+        data-lightbox-prev
+        aria-label="Previous photo"
+      ><span aria-hidden="true">←</span></button>
+      <img class="photo-lightbox__img" data-lightbox-img alt="" />
+      <button
+        class="photo-lightbox__nav photo-lightbox__nav--next"
+        type="button"
+        data-lightbox-next
+        aria-label="Next photo"
+      ><span aria-hidden="true">→</span></button>
+      <p
+        class="photo-lightbox__caption"
+        id="photo-lightbox-caption"
+        data-lightbox-caption
+      ></p>
+    </div>`;
+  document.body.appendChild(root);
+
+  const dialog = root.querySelector(".photo-lightbox__dialog");
+  const image = root.querySelector("[data-lightbox-img]");
+  const caption = root.querySelector("[data-lightbox-caption]");
+  const prev = root.querySelector("[data-lightbox-prev]");
+  const next = root.querySelector("[data-lightbox-next]");
+  const pageRegions = [
+    ...document.querySelectorAll("body > header, body > main, body > footer"),
+  ];
+
+  const state = { photos: [], index: 0, lastFocused: null };
+
+  function isOpen() {
+    return !root.hidden;
+  }
+
+  function paint() {
+    const photo = state.photos[state.index];
+    if (!photo) return;
+
+    image.src = photo.src;
+    image.alt = photo.alt;
+    caption.textContent = photo.alt;
+
+    const many = state.photos.length > 1;
+    prev.hidden = !many;
+    next.hidden = !many;
+  }
+
+  function open(photos, index, trigger) {
+    if (!Array.isArray(photos) || photos.length === 0) return;
+
+    state.photos = photos;
+    state.index = Math.min(Math.max(index, 0), photos.length - 1);
+    state.lastFocused =
+      trigger instanceof HTMLElement ? trigger : document.activeElement;
+
+    pageRegions.forEach((region) => {
+      region.inert = true;
+    });
+    root.hidden = false;
+    document.body.classList.add("is-lightbox-open");
+    paint();
+    root.querySelector(".photo-lightbox__close")?.focus();
+  }
+
+  function close() {
+    if (!isOpen()) return;
+
+    root.hidden = true;
+    document.body.classList.remove("is-lightbox-open");
+    image.removeAttribute("src");
+    image.alt = "";
+    pageRegions.forEach((region) => {
+      region.inert = false;
+    });
+
+    const target = state.lastFocused;
+    state.lastFocused = null;
+    if (target && document.contains(target)) target.focus();
+  }
+
+  function step(delta) {
+    if (state.photos.length < 2) return;
+    state.index =
+      (state.index + delta + state.photos.length) % state.photos.length;
+    paint();
+  }
+
+  root.addEventListener("click", (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+
+    if (target.closest("[data-lightbox-close]")) {
+      close();
+      return;
+    }
+    if (target.closest("[data-lightbox-prev]")) {
+      step(-1);
+      return;
+    }
+    if (target.closest("[data-lightbox-next]")) step(1);
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (!isOpen()) return;
+
+    if (event.key === "Escape") {
+      event.preventDefault();
+      close();
+      return;
+    }
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      step(-1);
+      return;
+    }
+    if (event.key === "ArrowRight") {
+      event.preventDefault();
+      step(1);
+      return;
+    }
+    if (event.key !== "Tab") return;
+
+    const focusable = [
+      ...dialog.querySelectorAll("button:not([hidden])"),
+    ].filter((element) => element.getClientRects().length > 0);
+
+    if (focusable.length === 0) {
+      event.preventDefault();
+      dialog.focus();
+      return;
+    }
+
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
+
+  openPhotoLightbox = open;
+}
+
 function yearMemoriesMarkup(year) {
   if (!year.memories || year.memories.length === 0) {
     return `<p class="year-detail__placeholder">Memories for ${yearShortLabel(year)} coming soon…</p>`;
@@ -213,27 +472,13 @@ function yearMemoriesMarkup(year) {
     </ul>`;
 }
 
-function yearPhotosMarkup(year) {
-  if (!year.photos || year.photos.length === 0) return "";
-
-  return `
-    <div class="year-detail__photos">
-      ${year.photos
-        .map(
-          (src) =>
-            `<img class="year-detail__photo" src="${src}" alt="${year.title} photo" loading="lazy" />`,
-        )
-        .join("")}
-    </div>`;
-}
-
 function yearDetailMarkup(year) {
   return `
     <article class="year-detail">
       <p class="year-detail__label">${year.label}</p>
       <h3 class="year-detail__title">${year.title}</h3>
       ${yearMemoriesMarkup(year)}
-      ${yearPhotosMarkup(year)}
+      ${yearGalleryMarkup(year)}
     </article>`;
 }
 
@@ -357,6 +602,26 @@ function bindJourney() {
       paint();
       revealActiveDetail();
     });
+  });
+
+  // Delegated so it keeps working after the detail/full panels re-render.
+  section.addEventListener("click", (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+
+    const button = target.closest("[data-gallery-index]");
+    if (!button) return;
+
+    const gallery = button.closest("[data-gallery-year]");
+    const yearKey = gallery?.dataset.galleryYear;
+    const year = years.find((entry) => globeYearKey(entry) === yearKey);
+    if (!year) return;
+
+    const photos = yearPhotos(year);
+    const index = Number(button.dataset.galleryIndex);
+    if (!Number.isInteger(index) || !photos[index]) return;
+
+    openPhotoLightbox?.(photos, index, button);
   });
 
   toggle.addEventListener("click", () => {
@@ -750,6 +1015,7 @@ function init() {
   renderLetter();
   renderFooter();
   setupLetterModal();
+  setupPhotoLightbox();
   setupSnowfall();
 }
 

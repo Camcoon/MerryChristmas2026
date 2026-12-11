@@ -34,6 +34,21 @@ Refresh the browser to see your changes.
 
 ### 1. Add a photo
 
+**Easiest — drop it into a year folder.** Copy photos into
+`assets/images/globes/2022/` … `assets/images/globes/2026/` (or
+`assets/images/hero/` for the main photo), then run:
+
+```bash
+node scripts/sync-globe-images.js
+```
+
+They appear under that year's globe automatically, sorted by filename
+(`01-…`, `02-…`). Two or more photos in a year enable tap-to-enlarge. See
+`assets/images/globes/README.md` for formats and ordering.
+
+**Manual — point to a file from `js/content.js`.** This still works and is handy
+for one-off images stored directly in `assets/images/`:
+
 1. Copy the photo into `assets/images/`.
 2. Rename it with lowercase letters, numbers, and hyphens only — for example
    `paris-2023.jpg` (no spaces).

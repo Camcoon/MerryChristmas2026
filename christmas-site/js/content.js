@@ -12,7 +12,9 @@ export const SITE_CONTENT = {
     intro:
       "Welcome to your digital Christmas space. This is a simple wireframe right now—a blank canvas I built for you to celebrate our journey together.",
     photo: {
-      src: "", // Add path e.g. "assets/images/hero.jpg" when ready
+      // Drop a photo into assets/images/hero/ instead — the first image there
+      // is used automatically. Set src here only to override that.
+      src: "",
       alt: "Our favorite photo together",
       placeholderLabel: "OUR FAVORITE PHOTO TOGETHER (1200 x 500)",
     },
@@ -25,6 +27,7 @@ export const SITE_CONTENT = {
       {
         id: "year-1",
         label: "2022",
+        globeYear: "2022",
         title: "Adventures & Milestones",
         memories: [],
         photos: [],
@@ -32,6 +35,7 @@ export const SITE_CONTENT = {
       {
         id: "year-2",
         label: "2023",
+        globeYear: "2023",
         title: "Favorite Moments",
         memories: [],
         photos: [],
@@ -39,6 +43,7 @@ export const SITE_CONTENT = {
       {
         id: "year-3",
         label: "2024",
+        globeYear: "2024",
         title: "Building Memories",
         memories: [],
         photos: [],
@@ -46,6 +51,7 @@ export const SITE_CONTENT = {
       {
         id: "year-4",
         label: "2025",
+        globeYear: "2025",
         title: "Growing Together",
         memories: [],
         photos: [],
@@ -53,6 +59,7 @@ export const SITE_CONTENT = {
       {
         id: "year-5",
         label: "2026",
+        globeYear: "2026",
         title: "Here & Now",
         memories: [],
         photos: [],
