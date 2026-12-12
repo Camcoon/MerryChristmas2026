@@ -10,6 +10,9 @@
  * Reads:   assets/images/globes/{2022,2023,2024,2025,2026}/*.{jpg,jpeg,png,webp,avif}
  *          assets/images/hero/*.{jpg,jpeg,png,webp,avif}
  * Writes:  js/globe-images.js  →  window.GLOBE_IMAGES, window.HERO_IMAGES
+ *
+ * Captions are NOT written here — add them to `photoCaptions` in js/content.js,
+ * keyed by the exact filename, so re-running this script never overwrites them.
  */
 
 import { mkdirSync, readdirSync, writeFileSync } from "node:fs";
@@ -33,34 +36,45 @@ const SUPPORTED_EXTENSIONS = new Set([
   ".webp",
   ".avif",
 ]);
+// Browsers cannot reliably decode HEIC/HEIF, so they are skipped and reported.
+const NEEDS_CONVERSION_EXTENSIONS = new Set([".heic", ".heif"]);
 
-const collator = new Intl.Collator("en", {
-  numeric: true,
-  sensitivity: "base",
-});
+/** Natural numeric sort: photo1 < photo2 < photo9 < photo10. */
+function byNaturalOrder(a, b) {
+  return a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" });
+}
 
-/**
- * Lists supported image files in a folder, naturally sorted.
- * Missing folders return an empty list; hidden dotfiles (`.gitkeep` included)
- * and unsupported extensions are skipped.
- */
-function listImages(folder) {
-  let entries;
+/** Lists visible files in a folder. Missing folders return an empty list. */
+function listFiles(folder) {
   try {
-    entries = readdirSync(folder, { withFileTypes: true });
+    return readdirSync(folder, { withFileTypes: true })
+      .filter((entry) => entry.isFile())
+      .map((entry) => entry.name)
+      .filter((name) => !name.startsWith("."));
   } catch (error) {
     if (error.code === "ENOENT") return [];
     throw error;
   }
+}
 
-  return entries
-    .filter((entry) => entry.isFile())
-    .map((entry) => entry.name)
-    .filter((name) => {
-      if (name.startsWith(".")) return false;
-      return SUPPORTED_EXTENSIONS.has(path.extname(name).toLowerCase());
-    })
-    .sort((a, b) => collator.compare(a, b));
+/**
+ * Lists supported image files in a folder, naturally sorted.
+ * Extensions are compared case-insensitively (`.JPG` counts as `.jpg`);
+ * hidden dotfiles (`.gitkeep` included) and unsupported types are skipped.
+ */
+function listImages(folder) {
+  return listFiles(folder)
+    .filter((name) =>
+      SUPPORTED_EXTENSIONS.has(path.extname(name).toLowerCase()),
+    )
+    .sort(byNaturalOrder);
+}
+
+/** Lists HEIC/HEIF files, which need converting before a browser can show them. */
+function listNeedsConversion(folder) {
+  return listFiles(folder).filter((name) =>
+    NEEDS_CONVERSION_EXTENSIONS.has(path.extname(name).toLowerCase()),
+  );
 }
 
 /** `01-christmas-eve.jpg` → `Christmas Eve` */
@@ -76,13 +90,19 @@ function titleFromFilename(filename) {
   return words.replace(/(^|\s)\S/g, (word) => word.toUpperCase());
 }
 
-function toPhoto(folder, filename, alt) {
-  const relative = path
-    .join("assets", "images", folder, filename)
-    .split(path.sep)
-    .join("/");
+/** Encodes each path segment so spaces, `#`, `?` and accents work in URLs. */
+function toUrlPath(segments) {
+  return segments.map((segment) => encodeURIComponent(segment)).join("/");
+}
 
-  return { src: relative, alt };
+function toPhoto(folder, filename, alt) {
+  return {
+    // Raw name on disk — used by js/content.js `photoCaptions` lookups.
+    filename,
+    // URL-safe src, e.g. `My photo #1.jpg` → `My%20photo%20%231.jpg`.
+    src: toUrlPath(["assets", "images", ...folder.split("/"), filename]),
+    alt,
+  };
 }
 
 function collectGlobePhotos(year) {
@@ -141,3 +161,21 @@ console.log(
   )}`,
 );
 console.log(`[globe-images] ${perYear}  |  hero: ${hero.length}`);
+
+const needsConversion = [
+  ...GLOBE_YEARS.flatMap((year) =>
+    listNeedsConversion(path.join(GLOBES_DIR, year)).map(
+      (filename) => `assets/images/globes/${year}/${filename}`,
+    ),
+  ),
+  ...listNeedsConversion(HERO_DIR).map(
+    (filename) => `assets/images/hero/${filename}`,
+  ),
+];
+
+if (needsConversion.length > 0) {
+  console.warn(
+    `[globe-images] warning: skipped ${needsConversion.length} HEIC/HEIF file(s) — convert them to .jpg or .png:`,
+  );
+  needsConversion.forEach((file) => console.warn(`  - ${file}`));
+}

@@ -66,6 +66,26 @@ export const SITE_CONTENT = {
       },
     ],
   },
+  // ---------------------------------------------------------------------------
+  // PHOTO CAPTIONS — edit these freely, they are never auto-generated.
+  //
+  // Key   = the exact filename inside assets/images/globes/<year>/ (matching is
+  //         case-insensitive, so .JPG and .jpg both work).
+  // Value = the caption shown under that photo and inside the enlarged view.
+  //
+  // After adding a photo, add a line for it here. Re-running
+  // `node christmas-site/scripts/sync-globe-images.js` never touches this object.
+  // ---------------------------------------------------------------------------
+  photoCaptions: {
+    2022: {
+      "photo1-2022.jpg": "2022 Memory #1 — caption coming soon",
+      "photo2-2022.jpg": "2022 Memory #2 — caption coming soon",
+      "photo3-2022.jpg": "2022 Memory #3 — caption coming soon",
+      "photo4-2022.jpg": "2022 Memory #4 — caption coming soon",
+      "photo5-2022.jpg": "2022 Memory #5 — caption coming soon",
+      "photo6-2022.jpg": "2022 Memory #6 — caption coming soon",
+    },
+  },
   letter: {
     title: "A PERSONAL LETTER FROM ME",
     preview:

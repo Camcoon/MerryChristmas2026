@@ -16,21 +16,52 @@ assets/images/
 
 ## Supported formats
 
-`.jpg`, `.jpeg`, `.png`, `.webp`, and `.avif` (upper or lower case). Anything
-else — including `.gitkeep` and files that start with a dot — is ignored.
+`.jpg`, `.jpeg`, `.png`, `.webp`, and `.avif` — upper or lower case, so `.JPG`
+and `.PNG` work too. Anything else — including `.gitkeep` and files that start
+with a dot — is ignored.
 
-## Ordering
+> **HEIC / HEIF:** phones often save photos as `.heic`, which browsers cannot
+> reliably display. Convert those to `.jpg` first (Photos, Preview, or any
+> converter). The sync script lists any skipped `.heic`/`.heif` files so they
+> don't go missing silently.
 
-Files are sorted naturally, so a number prefix controls the order they appear in:
+## Naming & ordering
+
+The official filename format is `photo<N>-<YEAR>.<ext>`:
 
 ```
-01-christmas-eve.jpg
-02-new-years-eve.jpg
-10-ski-trip.jpg
+photo1-2022.jpg
+photo2-2022.jpg
+photo3-2022.jpg
+photo10-2022.jpg
 ```
 
-Hyphens and underscores become spaces in the photo's alt text, so
-`01-christmas-eve.jpg` is announced as "2022 — Christmas Eve".
+- `<N>` is the display position, starting at 1, so `photo1-<YEAR>` always
+  appears first.
+- `<YEAR>` matches the folder the photo lives in.
+- `<ext>` is the lowercase image extension (`.jpg`, `.jpeg`, `.png`, `.webp`,
+  `.avif`).
+
+Files are sorted with natural numeric ordering, so `photo10-2022.jpg` sorts
+after `photo9-2022.jpg` — never after `photo1-2022.jpg`. Spaces and special
+characters in filenames still work because the sync script URL-encodes them.
+
+## Captions
+
+Captions live in `js/content.js` under `photoCaptions`, keyed by the exact
+filename, so re-running the sync script never overwrites them:
+
+```js
+photoCaptions: {
+  2022: {
+    "photo1-2022.jpg": "Our first Christmas Eve together",
+    "photo2-2022.jpg": "Midnight on the balcony",
+  },
+},
+```
+
+Matching is case-insensitive. A photo with no caption shows no caption band;
+delete a line to fall back to the auto-generated alt text.
 
 ## Sync
 
@@ -50,5 +81,6 @@ The first image in `hero/` (sorted the same way) fills the hero photo frame.
 ## Tips
 
 - Keep files under about 500 KB so the page stays quick.
-- Use landscape photos; the gallery crops them with `object-fit: cover`.
+- Portrait and landscape photos both work; the frames crop with
+  `object-fit: cover`, so keep faces near the centre.
 - Two or more photos in a year enable the tap/click-to-enlarge lightbox.

@@ -210,16 +210,51 @@ function yearShortLabel(year) {
 /*  Globe photo manifest & lightbox                                           */
 /* -------------------------------------------------------------------------- */
 
-/** Keeps only well-formed `{ src, alt }` entries from a manifest array. */
-function normalisePhotos(value) {
+/** Keeps only well-formed `{ src, alt, filename }` entries from a manifest. */
+function normalisePhotos(value, yearKey) {
   if (!Array.isArray(value)) return [];
 
   return value
     .filter((photo) => photo && typeof photo.src === "string" && photo.src)
-    .map((photo) => ({
-      src: photo.src,
-      alt: typeof photo.alt === "string" ? photo.alt : "",
-    }));
+    .map((photo) => {
+      const filename = photo.filename || photoFilename(photo.src);
+      const caption = captionFor(yearKey, filename);
+
+      return {
+        src: photo.src,
+        filename,
+        caption,
+        alt: caption || (typeof photo.alt === "string" ? photo.alt : ""),
+      };
+    });
+}
+
+/** The on-disk filename for a (possibly URL-encoded) src. */
+function photoFilename(src) {
+  const pathOnly = String(src).split(/[?#]/)[0];
+  const name = pathOnly.split("/").pop() ?? "";
+
+  try {
+    return decodeURIComponent(name);
+  } catch {
+    return name;
+  }
+}
+
+/** Custom caption from content.js `photoCaptions`, matched case-insensitively. */
+function captionFor(yearKey, filename) {
+  if (!yearKey || !filename) return "";
+
+  const captions = SITE_CONTENT.photoCaptions?.[yearKey];
+  if (!captions || typeof captions !== "object") return "";
+
+  const needle = filename.toLowerCase();
+  const match = Object.keys(captions).find(
+    (key) => key.toLowerCase() === needle,
+  );
+  const caption = match ? captions[match] : "";
+
+  return typeof caption === "string" ? caption.trim() : "";
 }
 
 /** The key window.GLOBE_IMAGES uses for a timeline year. */
@@ -229,11 +264,13 @@ function globeYearKey(year) {
 
 /** Manifest photos for a year, falling back to content.js `photos`. */
 function yearPhotos(year) {
-  const manifest = normalisePhotos(window.GLOBE_IMAGES?.[globeYearKey(year)]);
+  const key = globeYearKey(year);
+  const manifest = normalisePhotos(window.GLOBE_IMAGES?.[key], key);
   if (manifest.length > 0) return manifest;
 
   return normalisePhotos(
     (year.photos ?? []).map((src) => ({ src, alt: `${year.title} photo` })),
+    key,
   );
 }
 
@@ -241,6 +278,13 @@ function escapeAttribute(value) {
   return String(value)
     .replace(/&/g, "&amp;")
     .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function escapeText(value) {
+  return String(value)
+    .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
 }
@@ -280,11 +324,21 @@ function yearGalleryMarkup(year) {
                  class="year-gallery__button"
                  type="button"
                  data-gallery-index="${index}"
-                 aria-label="Enlarge photo ${index + 1} of ${photos.length} from ${label}"
+                 aria-label="${escapeAttribute(
+                   `Enlarge photo ${index + 1} of ${photos.length} from ${label}${
+                     photo.caption ? `: ${photo.caption}` : ""
+                   }`,
+                 )}"
                >${image}</button>`
             : image;
 
-          return `<figure class="year-gallery__frame">${content}</figure>`;
+          const captionMarkup = photo.caption
+            ? `<figcaption class="year-gallery__caption">${escapeText(
+                photo.caption,
+              )}</figcaption>`
+            : "";
+
+          return `<figure class="year-gallery__frame">${content}${captionMarkup}</figure>`;
         })
         .join("")}
     </div>`;
@@ -352,9 +406,12 @@ function setupPhotoLightbox() {
     const photo = state.photos[state.index];
     if (!photo) return;
 
+    const captionText = photo.caption || photo.alt;
+
     image.src = photo.src;
     image.alt = photo.alt;
-    caption.textContent = photo.alt;
+    caption.textContent = captionText;
+    caption.hidden = !captionText;
 
     const many = state.photos.length > 1;
     prev.hidden = !many;

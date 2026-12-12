@@ -4,3 +4,29 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Never commit photos or images
+*.jpg
+*.JPG
+*.jpeg
+*.JPEG
+*.png
+*.PNG
+*.gif
+*.GIF
+*.webp
+*.WEBP
+*.avif
+*.AVIF
+*.heic
+*.HEIC
+*.heif
+*.HEIF
+*.bmp
+*.BMP
+*.tiff
+*.TIFF
+assets/images/**/*
+!assets/images/**/
+!assets/images/**/.gitkeep
+!assets/images/**/README.md

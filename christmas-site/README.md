@@ -42,9 +42,23 @@ Refresh the browser to see your changes.
 node scripts/sync-globe-images.js
 ```
 
-They appear under that year's globe automatically, sorted by filename
-(`01-…`, `02-…`). Two or more photos in a year enable tap-to-enlarge. See
-`assets/images/globes/README.md` for formats and ordering.
+They appear under that year's globe automatically. Name files
+`photo<N>-<YEAR>.<ext>` (for example `photo1-2022.jpg`, `photo2-2022.jpg`) so
+they sort in the order you want. Two or more photos in a year enable
+tap-to-enlarge. See `assets/images/globes/README.md` for formats and ordering.
+
+**Captions** — add a line per photo under `photoCaptions` in `js/content.js`,
+keyed by the exact filename. They're stored separately from the generated
+manifest, so re-running the sync script never overwrites them:
+
+```js
+photoCaptions: {
+  2022: {
+    "photo1-2022.jpg": "Our first Christmas Eve together",
+    "photo2-2022.jpg": "Midnight on the balcony",
+  },
+},
+```
 
 **Manual — point to a file from `js/content.js`.** This still works and is handy
 for one-off images stored directly in `assets/images/`:
@@ -127,6 +141,7 @@ letter: {
 | Timeline heading and summary | `journey.title`, `journey.summaryPlaceholder` |
 | Year labels and titles       | `journey.years[].label`, `.title`             |
 | Memories and photos per year | `journey.years[].memories`, `.photos`         |
+| Photo captions               | `photoCaptions[year][filename]`               |
 | Letter card and pop-up       | `letter.*`                                    |
 | Footer line                  | `footer`                                      |
 
