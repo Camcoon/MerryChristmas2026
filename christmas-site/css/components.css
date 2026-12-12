@@ -2035,3 +2035,374 @@ body.is-lightbox-open {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* --------------------------------------------------------------------------
+   Per-year favorites
+   -------------------------------------------------------------------------- */
+
+.favorite-heart {
+  display: block;
+  width: 1em;
+  height: 1em;
+  fill: currentColor;
+}
+
+.journey-card__header {
+  flex-wrap: wrap;
+  row-gap: var(--space-2);
+}
+
+.journey-card__favorites {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  margin-left: auto;
+  color: var(--color-crimson-dark);
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  letter-spacing: 0.015em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.journey-card__favorites-heart {
+  display: inline-flex;
+  color: var(--color-crimson);
+}
+
+.journey-card__favorites .favorite-heart {
+  width: 13px;
+  height: 13px;
+}
+
+.year-gallery__frame {
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 220ms ease;
+}
+
+.year-gallery__frame.is-liked {
+  border-color: rgba(143, 36, 48, 0.62);
+  box-shadow:
+    0 0 0 2px rgba(200, 162, 83, 0.5),
+    0 12px 26px rgba(143, 36, 48, 0.16),
+    0 1px 3px rgba(78, 58, 28, 0.08);
+}
+
+.year-gallery__badge {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px 4px 7px;
+  border: 1px solid rgba(200, 162, 83, 0.72);
+  border-radius: 999px;
+  background: rgba(255, 253, 248, 0.95);
+  color: var(--color-crimson-dark);
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  text-transform: uppercase;
+  box-shadow: 0 2px 7px rgba(27, 59, 43, 0.16);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-4px) scale(0.9);
+  transition:
+    opacity 160ms ease,
+    transform 160ms ease,
+    visibility 0s linear 160ms;
+  pointer-events: none;
+}
+
+.year-gallery__badge .favorite-heart {
+  width: 11px;
+  height: 11px;
+  color: var(--color-crimson);
+}
+
+.year-gallery__frame.is-liked .year-gallery__badge {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 160ms ease,
+    transform 160ms ease;
+}
+
+.photo-like {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgba(200, 162, 83, 0.66);
+  border-radius: 50%;
+  background: rgba(255, 253, 248, 0.94);
+  color: var(--color-crimson);
+  box-shadow: 0 3px 10px rgba(27, 59, 43, 0.22);
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    box-shadow 160ms ease,
+    transform 120ms ease;
+}
+
+.photo-like .favorite-heart {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: fill 160ms ease;
+}
+
+.photo-like[aria-pressed="true"] {
+  border-color: var(--color-crimson);
+  background: var(--color-snow);
+  color: var(--color-crimson);
+  box-shadow:
+    0 0 0 2px rgba(200, 162, 83, 0.45),
+    0 4px 12px rgba(143, 36, 48, 0.28);
+}
+
+.photo-like[aria-pressed="true"] .favorite-heart {
+  fill: currentColor;
+  stroke: currentColor;
+}
+
+.photo-like:active {
+  transform: scale(0.92);
+}
+
+.photo-like:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 3px;
+}
+
+.photo-like.is-bumping {
+  animation: favorite-pop 420ms ease-out;
+}
+
+@keyframes favorite-pop {
+  0% {
+    transform: scale(1);
+  }
+  25% {
+    transform: scale(0.86);
+  }
+  55% {
+    transform: scale(1.16);
+  }
+  78% {
+    transform: scale(0.97);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .photo-like:hover {
+    border-color: var(--color-rose);
+    background: #fff;
+    box-shadow: 0 4px 14px rgba(196, 91, 107, 0.26);
+  }
+
+  .photo-like--lightbox:hover {
+    background: rgba(143, 36, 48, 0.07);
+  }
+}
+
+/* Tiny globe badge on years that already have a favorite. */
+.timeline__favorite {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid rgba(200, 162, 83, 0.8);
+  border-radius: 50%;
+  background: var(--color-snow);
+  color: var(--color-crimson);
+  box-shadow: 0 2px 6px rgba(27, 59, 43, 0.2);
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.6);
+  transition:
+    opacity 180ms ease,
+    transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    visibility 0s linear 180ms;
+  pointer-events: none;
+}
+
+.timeline__favorite .favorite-heart {
+  width: 11px;
+  height: 11px;
+}
+
+.timeline__pill.has-favorite .timeline__favorite {
+  opacity: 1;
+  visibility: visible;
+  transform: scale(1);
+  transition:
+    opacity 180ms ease,
+    transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Lightbox control stays in sync with the gallery cards. */
+.photo-lightbox__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2) var(--space-4);
+  width: 100%;
+}
+
+.photo-lightbox__meta .photo-lightbox__caption {
+  flex: 1 1 220px;
+}
+
+.photo-like--lightbox {
+  position: static;
+  flex: 0 0 auto;
+  width: auto;
+  height: 44px;
+  padding: 0 14px;
+  gap: 7px;
+  border-radius: 999px;
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.photo-like--lightbox .favorite-heart {
+  width: 18px;
+  height: 18px;
+}
+
+.photo-like--lightbox[hidden] {
+  display: none;
+}
+
+/* --------------------------------------------------------------------------
+   Favorite heart burst
+   -------------------------------------------------------------------------- */
+
+.heart-burst-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.heart-burst__particle {
+  position: absolute;
+  width: var(--burst-size, 18px);
+  height: var(--burst-size, 18px);
+  margin-top: calc(var(--burst-size, 18px) * -0.5);
+  margin-left: calc(var(--burst-size, 18px) * -0.5);
+  color: var(--color-crimson);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: heart-burst-out var(--burst-duration, 680ms)
+    var(--burst-delay, 0ms) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  pointer-events: none;
+}
+
+.heart-burst__particle svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+}
+
+@keyframes heart-burst-out {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0)
+      rotate(var(--burst-start-rotate, 0deg)) scale(0.4);
+  }
+  14% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--burst-x), var(--burst-y), 0)
+      rotate(var(--burst-rotate, 0deg)) scale(var(--burst-scale, 1));
+  }
+}
+
+.heart-burst__ring {
+  position: absolute;
+  width: 46px;
+  height: 46px;
+  margin-top: -23px;
+  margin-left: -23px;
+  border: 2px solid rgba(143, 36, 48, 0.45);
+  border-radius: 50%;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: heart-burst-ring 520ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  pointer-events: none;
+}
+
+@keyframes heart-burst-ring {
+  0% {
+    opacity: 0.65;
+    transform: scale(0.3);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+
+@media (max-width: 620px) {
+  .journey-card__favorites {
+    width: 100%;
+    margin-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo-like,
+  .photo-like .favorite-heart,
+  .year-gallery__badge,
+  .timeline__favorite,
+  .year-gallery__frame {
+    transition-duration: 0.01ms !important;
+  }
+
+  .photo-like.is-bumping {
+    animation: none !important;
+  }
+
+  .heart-burst-layer {
+    display: none !important;
+  }
+}

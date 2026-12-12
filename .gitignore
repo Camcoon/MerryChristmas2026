@@ -25,6 +25,9 @@ logs/
 # Private notes - local only, never commit or push
 docs/notes/
 
+# Installed third-party agent skills - local only, never commit or push
+.agents/
+
 # Never commit photos or images inside the site.
 # Pictures stay on disk in christmas-site/assets/images/; only the folder
 # placeholders (.gitkeep) and README.md files are tracked.

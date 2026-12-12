@@ -69,6 +69,14 @@ const WAX_SEAL_ICON = `
     <path d="M32 42c-7-4-11-9-11-14 0-4 5-7 11-2 6-5 11-2 11 2 0 5-4 10-11 14Z" fill="none" stroke="var(--color-gold)" stroke-width="2.4" stroke-linejoin="round"/>
   </svg>`;
 
+const HEART_PATH =
+  "M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z";
+
+const HEART_ICON = `
+  <svg class="favorite-heart" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <path d="${HEART_PATH}" />
+  </svg>`;
+
 /* -------------------------------------------------------------------------- */
 /*  Header                                                                    */
 /* -------------------------------------------------------------------------- */
@@ -289,8 +297,234 @@ function escapeText(value) {
     .replace(/>/g, "&gt;");
 }
 
+/* -------------------------------------------------------------------------- */
+/*  Per-year favorites                                                        */
+/* -------------------------------------------------------------------------- */
+
+const FAVORITES_STORAGE_KEY = "christmas:favorites-by-year:v1";
+
+/**
+ * The separate favorites slideshow is intentionally not wired up yet: not every
+ * year has photos. Flip this to `true` once 2022–2026 are all populated and the
+ * slideshow exists; `openFavoritesSlideshow()` is the single entry point.
+ */
+const FAVORITES_SLIDESHOW_ENABLED = false;
+
+const FAVORITE_YEAR_KEYS = SITE_CONTENT.journey.years.map(globeYearKey);
+
+let favoritesByYear = readFavoritesFromStorage();
+
+/** Kept up to date by setupPhotoLightbox so both views never drift apart. */
+let updatePhotoLightboxFavorite = null;
+
+/** Manifest photos for a year key, mirroring what the galleries render. */
+function photosForYearKey(yearKey) {
+  const year = SITE_CONTENT.journey.years.find(
+    (entry) => globeYearKey(entry) === yearKey,
+  );
+  return year ? yearPhotos(year) : [];
+}
+
+/** Reads and validates saved picks, silently dropping photos that vanished. */
+function readFavoritesFromStorage() {
+  const clean = {};
+
+  let parsed = null;
+  try {
+    parsed = JSON.parse(localStorage.getItem(FAVORITES_STORAGE_KEY) ?? "null");
+  } catch {
+    return clean;
+  }
+
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    return clean;
+  }
+
+  FAVORITE_YEAR_KEYS.forEach((yearKey) => {
+    const entry = parsed[yearKey];
+    if (!entry || typeof entry !== "object") return;
+
+    const photos = photosForYearKey(yearKey);
+    const match = photos.find(
+      (photo) =>
+        photo.src === entry.src ||
+        (typeof entry.filename === "string" &&
+          photo.filename === entry.filename),
+    );
+    if (!match) return;
+
+    clean[yearKey] = {
+      year: yearKey,
+      src: match.src,
+      filename: match.filename,
+      caption: match.caption || "",
+      alt: match.alt || "",
+    };
+  });
+
+  return clean;
+}
+
+function writeFavoritesToStorage() {
+  try {
+    localStorage.setItem(
+      FAVORITES_STORAGE_KEY,
+      JSON.stringify(favoritesByYear),
+    );
+  } catch {
+    // Storage can be unavailable (private mode, quota); the UI still works.
+  }
+}
+
+function favoriteForYear(yearKey) {
+  return favoritesByYear[yearKey] ?? null;
+}
+
+function isPhotoFavorite(yearKey, photo) {
+  if (!photo) return false;
+  return favoriteForYear(yearKey)?.src === photo.src;
+}
+
+function getFavoritesByYear() {
+  return Object.fromEntries(
+    Object.entries(favoritesByYear).map(([year, entry]) => [
+      year,
+      { ...entry },
+    ]),
+  );
+}
+
+/** 2022 → 2026 order, only years that currently have a favorite. */
+function getLikedPhotosInOrder() {
+  return FAVORITE_YEAR_KEYS.map((yearKey) =>
+    favoritesByYear[yearKey] ? { ...favoritesByYear[yearKey] } : null,
+  ).filter(Boolean);
+}
+
+function getFavoritesProgress() {
+  return {
+    completedCount: getLikedPhotosInOrder().length,
+    totalYears: FAVORITE_YEAR_KEYS.length,
+  };
+}
+
+function areAllYearsLiked() {
+  return getFavoritesProgress().completedCount === FAVORITE_YEAR_KEYS.length;
+}
+
+/** Built later; this is the only place the slideshow will be opened from. */
+function openFavoritesSlideshow(orderedFavorites) {
+  if (!FAVORITES_SLIDESHOW_ENABLED) return;
+  // TODO(favorites-slideshow): render a lightbox-style slideshow from
+  // `orderedFavorites` once every year has photos and the feature ships.
+  void orderedFavorites;
+}
+
+function emitFavoritesUpdated() {
+  const orderedFavorites = getLikedPhotosInOrder();
+  const { completedCount, totalYears } = getFavoritesProgress();
+
+  document.dispatchEvent(
+    new CustomEvent("christmas:favorites-updated", {
+      detail: {
+        favoritesByYear: getFavoritesByYear(),
+        orderedFavorites,
+        completedCount,
+        totalYears,
+      },
+    }),
+  );
+
+  if (FAVORITES_SLIDESHOW_ENABLED && completedCount === totalYears) {
+    openFavoritesSlideshow(orderedFavorites);
+  }
+}
+
+function setLikeButtonState(button, liked, subject) {
+  button.setAttribute("aria-pressed", String(liked));
+  button.setAttribute(
+    "aria-label",
+    `${liked ? "Remove" : "Add"} ${subject} ${liked ? "from" : "to"} favorites`,
+  );
+  button.classList.toggle("is-liked", liked);
+}
+
+/** Repaints every like control, globe badge, progress readout and the lightbox. */
+function paintFavoritesUI() {
+  document.querySelectorAll("[data-like-photo]").forEach((button) => {
+    const yearKey = button.dataset.likeYear;
+    const liked = favoriteForYear(yearKey)?.src === button.dataset.likeSrc;
+
+    setLikeButtonState(
+      button,
+      liked,
+      `${yearKey} photo ${button.dataset.likeIndex}`,
+    );
+    button
+      .closest(".year-gallery__frame")
+      ?.classList.toggle("is-liked", liked);
+  });
+
+  document.querySelectorAll("[data-year-favorite]").forEach((badge) => {
+    const liked = Boolean(favoriteForYear(badge.dataset.yearFavorite));
+    badge
+      .closest(".timeline__pill")
+      ?.classList.toggle("has-favorite", liked);
+  });
+
+  const progressText = document.querySelector(
+    "[data-favorites-progress-text]",
+  );
+  if (progressText) {
+    const { completedCount, totalYears } = getFavoritesProgress();
+    progressText.textContent = `${completedCount} / ${totalYears} favorites chosen`;
+  }
+
+  updatePhotoLightboxFavorite?.();
+}
+
+/**
+ * One favorite per year: liking a second photo replaces the first, and
+ * clicking the current favorite clears the year.
+ */
+function toggleFavorite(yearKey, photo, sourceButton) {
+  if (!yearKey || !photo) return;
+
+  const wasFavorite = isPhotoFavorite(yearKey, photo);
+
+  if (wasFavorite) {
+    delete favoritesByYear[yearKey];
+  } else {
+    favoritesByYear[yearKey] = {
+      year: yearKey,
+      src: photo.src,
+      filename: photo.filename || photoFilename(photo.src),
+      caption: photo.caption || "",
+      alt: photo.alt || "",
+    };
+  }
+
+  writeFavoritesToStorage();
+  paintFavoritesUI();
+
+  if (!wasFavorite) celebrateFavorite(sourceButton);
+  emitFavoritesUpdated();
+}
+
+// Small public surface for the future favorites slideshow.
+window.ChristmasFavorites = {
+  storageKey: FAVORITES_STORAGE_KEY,
+  slideshowEnabled: FAVORITES_SLIDESHOW_ENABLED,
+  getFavoritesByYear,
+  getLikedPhotosInOrder,
+  getProgress: getFavoritesProgress,
+  areAllYearsLiked,
+  openFavoritesSlideshow,
+};
+
 function yearGalleryMarkup(year) {
   const label = yearShortLabel(year);
+  const yearKey = globeYearKey(year);
   const photos = yearPhotos(year);
 
   if (photos.length === 0) {
@@ -309,7 +543,7 @@ function yearGalleryMarkup(year) {
   return `
     <div
       class="year-gallery${photos.length === 1 ? " year-gallery--single" : ""}"
-      data-gallery-year="${escapeAttribute(globeYearKey(year))}"
+      data-gallery-year="${escapeAttribute(yearKey)}"
       role="group"
       aria-label="Photos from ${label}"
     >
@@ -338,7 +572,25 @@ function yearGalleryMarkup(year) {
               )}</figcaption>`
             : "";
 
-          return `<figure class="year-gallery__frame">${content}${captionMarkup}</figure>`;
+          const favoriteMarkup = `
+            <span class="year-gallery__badge" aria-hidden="true">
+              ${HEART_ICON}
+              <span>Favorite</span>
+            </span>
+            <button
+              class="photo-like"
+              type="button"
+              data-like-photo
+              data-like-year="${escapeAttribute(yearKey)}"
+              data-like-src="${escapeAttribute(photo.src)}"
+              data-like-index="${index + 1}"
+              aria-pressed="false"
+              aria-label="${escapeAttribute(
+                `Add ${label} photo ${index + 1} to favorites`,
+              )}"
+            >${HEART_ICON}</button>`;
+
+          return `<figure class="year-gallery__frame">${content}${favoriteMarkup}${captionMarkup}</figure>`;
         })
         .join("")}
     </div>`;
@@ -379,11 +631,23 @@ function setupPhotoLightbox() {
         data-lightbox-next
         aria-label="Next photo"
       ><span aria-hidden="true">→</span></button>
-      <p
-        class="photo-lightbox__caption"
-        id="photo-lightbox-caption"
-        data-lightbox-caption
-      ></p>
+      <div class="photo-lightbox__meta">
+        <p
+          class="photo-lightbox__caption"
+          id="photo-lightbox-caption"
+          data-lightbox-caption
+        ></p>
+        <button
+          class="photo-like photo-like--lightbox"
+          type="button"
+          data-lightbox-like
+          aria-pressed="false"
+          aria-label="Add this photo to favorites"
+        >
+          ${HEART_ICON}
+          <span class="photo-like__label" data-lightbox-like-label>Favorite</span>
+        </button>
+      </div>
     </div>`;
   document.body.appendChild(root);
 
@@ -392,14 +656,36 @@ function setupPhotoLightbox() {
   const caption = root.querySelector("[data-lightbox-caption]");
   const prev = root.querySelector("[data-lightbox-prev]");
   const next = root.querySelector("[data-lightbox-next]");
+  const likeButton = root.querySelector("[data-lightbox-like]");
+  const likeLabel = root.querySelector("[data-lightbox-like-label]");
   const pageRegions = [
     ...document.querySelectorAll("body > header, body > main, body > footer"),
   ];
 
-  const state = { photos: [], index: 0, lastFocused: null };
+  const state = { photos: [], index: 0, yearKey: "", lastFocused: null };
 
   function isOpen() {
     return !root.hidden;
+  }
+
+  function syncFavoriteButton() {
+    const photo = state.photos[state.index];
+    const available = Boolean(photo && state.yearKey);
+
+    likeButton.hidden = !available;
+    if (!available) return;
+
+    const liked = isPhotoFavorite(state.yearKey, photo);
+
+    likeButton.setAttribute("aria-pressed", String(liked));
+    likeButton.setAttribute(
+      "aria-label",
+      liked
+        ? `Remove this ${state.yearKey} photo from favorites`
+        : `Add this ${state.yearKey} photo to favorites`,
+    );
+    likeButton.classList.toggle("is-liked", liked);
+    if (likeLabel) likeLabel.textContent = liked ? "Favorited" : "Favorite";
   }
 
   function paint() {
@@ -416,13 +702,16 @@ function setupPhotoLightbox() {
     const many = state.photos.length > 1;
     prev.hidden = !many;
     next.hidden = !many;
+
+    syncFavoriteButton();
   }
 
-  function open(photos, index, trigger) {
+  function open(photos, index, trigger, yearKey) {
     if (!Array.isArray(photos) || photos.length === 0) return;
 
     state.photos = photos;
     state.index = Math.min(Math.max(index, 0), photos.length - 1);
+    state.yearKey = yearKey ?? "";
     state.lastFocused =
       trigger instanceof HTMLElement ? trigger : document.activeElement;
 
@@ -462,6 +751,11 @@ function setupPhotoLightbox() {
     const target = event.target;
     if (!(target instanceof Element)) return;
 
+    if (target.closest("[data-lightbox-like]")) {
+      const photo = state.photos[state.index];
+      if (photo) toggleFavorite(state.yearKey, photo, likeButton);
+      return;
+    }
     if (target.closest("[data-lightbox-close]")) {
       close();
       return;
@@ -516,6 +810,7 @@ function setupPhotoLightbox() {
   });
 
   openPhotoLightbox = open;
+  updatePhotoLightboxFavorite = syncFavoriteButton;
 }
 
 function yearMemoriesMarkup(year) {
@@ -550,6 +845,15 @@ function renderJourney() {
       <header class="journey-card__header">
         <span class="journey-card__icon" aria-hidden="true">${SPARKLE_ICON}</span>
         <h2 class="journey-card__title" id="journey-title">${title}</h2>
+        <p
+          class="journey-card__favorites"
+          data-favorites-progress
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          <span class="journey-card__favorites-heart" aria-hidden="true">${HEART_ICON}</span>
+          <span data-favorites-progress-text>0 / ${SITE_CONTENT.journey.years.length} favorites chosen</span>
+        </p>
       </header>
 
       <div class="timeline" role="group" aria-label="Select a year from our journey">
@@ -562,7 +866,7 @@ function renderJourney() {
             data-year-id="${year.id}"
             aria-controls="journey-detail"
             aria-expanded="false"
-          ><span class="timeline__ornament timeline__ornament--${year.id}"><span class="timeline__ornament-cap" aria-hidden="true"></span><span class="timeline__ornament-body" aria-hidden="true"></span></span><span class="timeline__year">${year.label}</span></button>`,
+          ><span class="timeline__ornament timeline__ornament--${year.id}"><span class="timeline__ornament-cap" aria-hidden="true"></span><span class="timeline__ornament-body" aria-hidden="true"></span><span class="timeline__favorite" data-year-favorite="${escapeAttribute(globeYearKey(year))}" aria-hidden="true">${HEART_ICON}</span></span><span class="timeline__year">${year.label}</span></button>`,
           )
           .join('<span class="timeline__connector" aria-hidden="true"></span>')}
       </div>
@@ -634,6 +938,9 @@ function bindJourney() {
     toggle.innerHTML = JOURNEY_STATE.fullView
       ? `Collapse Timeline <span class="button__icon" aria-hidden="true">↑</span>`
       : `View Timeline <span class="button__icon" aria-hidden="true">→</span>`;
+
+    // Year panels are rendered after the initial paint, so re-apply likes.
+    paintFavoritesUI();
   }
 
   function revealActiveDetail() {
@@ -678,7 +985,7 @@ function bindJourney() {
     const index = Number(button.dataset.galleryIndex);
     if (!Number.isInteger(index) || !photos[index]) return;
 
-    openPhotoLightbox?.(photos, index, button);
+    openPhotoLightbox?.(photos, index, button, yearKey);
   });
 
   toggle.addEventListener("click", () => {
@@ -928,6 +1235,158 @@ function setupLetterModal() {
 }
 
 /* -------------------------------------------------------------------------- */
+/*  Favorite heart burst                                                      */
+/* -------------------------------------------------------------------------- */
+
+const HEART_BURST_COLORS = ["#8f2430", "#c45b6b", "#c8a253"];
+const HEART_BURST_COUNT = 12;
+const heartMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+const bumpHandlersBound = new WeakSet();
+
+let heartBurstLayer = null;
+
+function ensureHeartBurstLayer() {
+  if (heartBurstLayer && document.contains(heartBurstLayer)) {
+    return heartBurstLayer;
+  }
+
+  heartBurstLayer = document.createElement("div");
+  heartBurstLayer.className = "heart-burst-layer";
+  heartBurstLayer.setAttribute("aria-hidden", "true");
+  document.body.appendChild(heartBurstLayer);
+
+  return heartBurstLayer;
+}
+
+/** Burst + spring only on like, never on unlike. */
+function celebrateFavorite(button) {
+  if (!(button instanceof HTMLElement) || heartMotionQuery.matches) return;
+
+  bumpFavoriteButton(button);
+  burstFavoriteHearts(button);
+}
+
+function bumpFavoriteButton(button) {
+  if (!bumpHandlersBound.has(button)) {
+    bumpHandlersBound.add(button);
+    button.addEventListener("animationend", (event) => {
+      if (event.animationName === "favorite-pop") {
+        button.classList.remove("is-bumping");
+      }
+    });
+  }
+
+  // Restart the spring cleanly when the same button is tapped again.
+  button.classList.remove("is-bumping");
+  void button.offsetWidth;
+  button.classList.add("is-bumping");
+}
+
+function burstFavoriteHearts(button) {
+  const rect = button.getBoundingClientRect();
+  if (rect.width === 0 && rect.height === 0) return;
+
+  const layer = ensureHeartBurstLayer();
+  const originX = rect.left + rect.width / 2;
+  const originY = rect.top + rect.height / 2;
+  const fragment = document.createDocumentFragment();
+  const nodes = [];
+
+  const ring = document.createElement("span");
+  ring.className = "heart-burst__ring";
+  ring.style.left = `${originX}px`;
+  ring.style.top = `${originY}px`;
+  ring.addEventListener("animationend", () => ring.remove(), { once: true });
+  fragment.appendChild(ring);
+  nodes.push(ring);
+
+  for (let index = 0; index < HEART_BURST_COUNT; index += 1) {
+    const angle =
+      (index / HEART_BURST_COUNT) * Math.PI * 2 + (Math.random() - 0.5) * 0.46;
+    const distance = 54 + Math.random() * 66;
+    const size = 14 + Math.random() * 8;
+
+    const particle = document.createElement("span");
+    particle.className = "heart-burst__particle";
+    particle.style.left = `${originX}px`;
+    particle.style.top = `${originY}px`;
+    particle.style.color = HEART_BURST_COLORS[index % HEART_BURST_COLORS.length];
+    particle.style.setProperty(
+      "--burst-x",
+      `${Math.cos(angle) * distance}px`,
+    );
+    particle.style.setProperty(
+      "--burst-y",
+      `${Math.sin(angle) * distance}px`,
+    );
+    particle.style.setProperty(
+      "--burst-rotate",
+      `${Math.round((Math.random() - 0.5) * 90)}deg`,
+    );
+    particle.style.setProperty(
+      "--burst-start-rotate",
+      `${Math.round((Math.random() - 0.5) * 24)}deg`,
+    );
+    particle.style.setProperty(
+      "--burst-scale",
+      (0.78 + Math.random() * 0.42).toFixed(2),
+    );
+    particle.style.setProperty("--burst-size", `${size.toFixed(1)}px`);
+    particle.style.setProperty(
+      "--burst-duration",
+      `${600 + Math.round(Math.random() * 150)}ms`,
+    );
+    particle.style.setProperty(
+      "--burst-delay",
+      `${Math.round(Math.random() * 60)}ms`,
+    );
+
+    particle.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${HEART_PATH}"/></svg>`;
+    particle.addEventListener("animationend", () => particle.remove(), {
+      once: true,
+    });
+    fragment.appendChild(particle);
+    nodes.push(particle);
+  }
+
+  layer.appendChild(fragment);
+
+  // Safety net: never leave nodes behind if an animationend is missed.
+  window.setTimeout(() => {
+    nodes.forEach((node) => node.remove());
+  }, 1100);
+}
+
+function setupFavorites() {
+  // Delegated so likes keep working after a year panel re-renders.
+  document.addEventListener("click", (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+
+    const button = target.closest("[data-like-photo]");
+    if (!button) return;
+
+    event.preventDefault();
+
+    const yearKey = button.dataset.likeYear;
+    const photo = photosForYearKey(yearKey).find(
+      (entry) => entry.src === button.dataset.likeSrc,
+    );
+    if (!photo) return;
+
+    toggleFavorite(yearKey, photo, button);
+  });
+
+  // Drop any hearts still in flight if motion is turned off mid-burst.
+  heartMotionQuery.addEventListener("change", (event) => {
+    if (event.matches) heartBurstLayer?.replaceChildren();
+  });
+
+  paintFavoritesUI();
+  emitFavoritesUpdated();
+}
+
+/* -------------------------------------------------------------------------- */
 /*  Ambient snowfall                                                          */
 /* -------------------------------------------------------------------------- */
 
@@ -1073,6 +1532,7 @@ function init() {
   renderFooter();
   setupLetterModal();
   setupPhotoLightbox();
+  setupFavorites();
   setupSnowfall();
 }
 
