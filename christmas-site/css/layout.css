@@ -1,5 +1,9 @@
 /* ==========================================================================
-   Layout — page shell, header, footer, and breakpoints.
+   Layout — the fluid page shell, header and footer.
+
+   One container width (`--page-edge` + `--page-width`) is shared by the
+   header, main and footer so everything sits on the same two vertical lines
+   at every viewport size.
    ========================================================================== */
 
 html {
@@ -16,25 +20,22 @@ body {
 
 main {
   flex: 1 0 auto;
+  min-width: 0;
 }
 
 /* Keep section headings clear of the top edge when anchor-scrolling. */
 main[id],
 section[id] {
-  scroll-margin-top: 96px;
+  scroll-margin-top: calc(var(--header-height) + 1.5rem);
 }
 
 .page {
-  width: 100%;
-  max-width: var(--max-content-width);
-  margin: 0 auto;
-  padding: var(--section-spacing) var(--space-5);
-  padding-right: max(var(--space-5), env(safe-area-inset-right));
-  padding-left: max(var(--space-5), env(safe-area-inset-left));
+  width: min(calc(100% - 2 * var(--page-edge)), var(--page-width));
+  margin-inline: auto;
 }
 
 /* --------------------------------------------------------------------------
-   Header
+   Header — one row at every width
    -------------------------------------------------------------------------- */
 
 .site-header {
@@ -73,26 +74,26 @@ section[id] {
 
 .site-header__inner {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3) var(--space-5);
-  width: 100%;
-  max-width: var(--max-content-width);
-  margin: 0 auto;
-  padding: var(--space-4) var(--space-5);
-  padding-right: max(var(--space-5), env(safe-area-inset-right));
-  padding-left: max(var(--space-5), env(safe-area-inset-left));
+  gap: var(--space-gap);
+  width: min(calc(100% - 2 * var(--page-edge)), var(--page-width));
+  min-height: var(--header-height);
+  margin-inline: auto;
+  padding-block: clamp(0.4rem, 0.2rem + 0.9vw, 0.85rem);
 }
 
 .brand {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
-  gap: var(--space-2);
+  flex: 0 1 auto;
+  min-width: 0;
+  min-height: var(--tap-size);
+  gap: clamp(6px, 0.5rem + 0.2vw, 10px);
   color: var(--color-ink);
   font-family: var(--font-display);
-  font-size: 1rem;
+  font-size: clamp(0.8125rem, 0.74rem + 0.32vw, 1rem);
   font-weight: 800;
   letter-spacing: 0.08em;
   text-decoration: none;
@@ -101,35 +102,46 @@ section[id] {
 
 .brand__icon {
   display: inline-flex;
+  flex: 0 0 auto;
   color: var(--color-gold);
 }
 
 .brand__icon svg {
   display: block;
-  width: 20px;
-  height: 20px;
+  width: clamp(16px, 0.72rem + 0.35vw, 22px);
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.brand__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .site-nav {
   display: flex;
+  flex: 0 1 auto;
   align-items: center;
-  gap: var(--space-3);
+  gap: clamp(6px, 0.4rem + 0.5vw, 14px);
   margin-left: auto;
-  font-size: 0.9375rem;
+  min-width: 0;
+  font-size: var(--fs-nav);
 }
 
 .site-nav__link {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  min-width: 0;
+  min-height: var(--tap-size);
   color: var(--color-ink-soft);
   font-weight: 500;
   text-decoration: none;
   white-space: nowrap;
-  transition: color 160ms ease;
+  transition: color 150ms ease;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .site-nav__link:hover {
     color: var(--color-ink);
   }
@@ -144,6 +156,57 @@ section[id] {
   opacity: 0.55;
 }
 
+.snow-toggle {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: clamp(5px, 0.3rem + 0.2vw, 8px);
+  min-height: var(--tap-size);
+  padding: 0.4em 0.7em;
+  border: 1px solid var(--color-border-soft);
+  border-radius: 999px;
+  background: rgba(255, 253, 248, 0.74);
+  color: var(--color-ink-soft);
+  font-family: var(--font-body);
+  font-size: clamp(0.6875rem, 0.65rem + 0.13vw, 0.8125rem);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .snow-toggle:hover {
+    border-color: var(--color-gold);
+    background: var(--color-snow);
+  }
+}
+
+.snow-toggle__dot {
+  width: clamp(6px, 0.3rem + 0.15vw, 8px);
+  height: clamp(6px, 0.3rem + 0.15vw, 8px);
+  border-radius: 50%;
+  background: var(--color-gold);
+  box-shadow: 0 0 8px rgba(200, 162, 83, 0.7);
+}
+
+.snow-toggle[aria-pressed="false"] .snow-toggle__dot {
+  background: var(--color-muted);
+  box-shadow: none;
+}
+
+.snow-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
 /* --------------------------------------------------------------------------
    Footer
    -------------------------------------------------------------------------- */
@@ -155,14 +218,12 @@ section[id] {
 }
 
 .site-footer__inner {
-  max-width: var(--max-content-width);
-  margin: 0 auto;
-  padding: var(--space-6) var(--space-5);
-  padding-right: max(var(--space-5), env(safe-area-inset-right));
-  padding-bottom: max(var(--space-6), env(safe-area-inset-bottom));
-  padding-left: max(var(--space-5), env(safe-area-inset-left));
+  width: min(calc(100% - 2 * var(--page-edge)), var(--page-width));
+  margin-inline: auto;
+  padding-block: var(--space-block);
+  padding-bottom: max(var(--space-block), env(safe-area-inset-bottom, 0px));
   color: var(--color-muted);
-  font-size: 0.8125rem;
+  font-size: var(--fs-small);
   letter-spacing: 0.02em;
   text-align: center;
 }
@@ -171,7 +232,7 @@ section[id] {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-3);
+  gap: var(--space-gap);
   margin-bottom: var(--space-3);
   color: var(--color-gold);
 }
@@ -193,57 +254,34 @@ section[id] {
 }
 
 .site-footer__divider svg {
-  width: 34px;
-  height: 34px;
-}
-
-.snow-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 44px;
-  padding: 0.45rem 0.65rem;
-  border: 1px solid var(--color-border-soft);
-  border-radius: 999px;
-  background: rgba(255, 253, 248, 0.74);
-  color: var(--color-ink-soft);
-  font-family: var(--font-body);
-  font-size: 0.75rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.snow-toggle__dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--color-gold);
-  box-shadow: 0 0 8px rgba(200, 162, 83, 0.7);
-}
-
-.snow-toggle[aria-pressed="false"] .snow-toggle__dot {
-  background: var(--color-muted);
-  box-shadow: none;
-}
-
-.snow-canvas {
-  position: fixed;
-  inset: 0;
-  z-index: 5;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
+  width: clamp(24px, 1rem + 0.9vw, 34px);
+  height: auto;
+  aspect-ratio: 1;
 }
 
 /* --------------------------------------------------------------------------
-   Focus & motion
+   Focus — one visible ring everywhere, neutral enough to read on every fill
    -------------------------------------------------------------------------- */
 
-a:focus-visible,
-button:focus-visible {
-  outline: 2px solid var(--color-border);
+:where(a, button, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-pine);
   outline-offset: 3px;
   border-radius: var(--radius-control);
+}
+
+/* --------------------------------------------------------------------------
+   Touch ergonomics
+   -------------------------------------------------------------------------- */
+
+@media (hover: none), (pointer: coarse) {
+  :root {
+    --tap-size: 48px;
+  }
+
+  .snow-toggle {
+    min-width: 48px;
+    min-height: 48px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -252,15 +290,10 @@ button:focus-visible {
   }
 }
 
-@media (min-width: 821px) {
-  .site-header__inner {
-    flex-wrap: nowrap;
-  }
-}
-
-@media (max-width: 520px) {
-  .site-nav {
-    gap: var(--space-2) var(--space-3);
-    font-size: 0.875rem;
+/* The Home anchor is redundant beside the brand on narrow screens. */
+@media (max-width: 620px) {
+  .site-nav__link[href="#home"],
+  .site-nav__dot {
+    display: none;
   }
 }

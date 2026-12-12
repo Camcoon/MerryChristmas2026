@@ -1017,10 +1017,6 @@ function renderLetter() {
 
   mount.innerHTML = `
     <div class="letter-card">
-      <div class="letter-card__stamp" aria-hidden="true">
-        <span>PINE</span>
-        <strong>25</strong>
-      </div>
       <button
         class="letter-card__hit"
         type="button"
@@ -1029,13 +1025,25 @@ function renderLetter() {
         aria-haspopup="dialog"
         aria-controls="letter-modal"
       ></button>
-      <span class="letter-card__seal" aria-hidden="true">${WAX_SEAL_ICON}</span>
-      <h2 class="letter-card__title" id="letter-title">${title}</h2>
-      <p class="letter-card__preview">${preview}</p>
-      <span class="letter-card__cta" aria-hidden="true">
-        Click to open
-        <span class="button__icon">→</span>
-      </span>
+
+      <div class="letter-card__body">
+        <span class="letter-card__icon" aria-hidden="true">${LETTER_ICON}</span>
+        <h2 class="letter-card__title" id="letter-title">${title}</h2>
+        <p class="letter-card__preview">${preview}</p>
+      </div>
+
+      <div class="letter-card__stamp" aria-hidden="true">
+        <span>PINE</span>
+        <strong>25</strong>
+      </div>
+
+      <div class="letter-card__cta" aria-hidden="true">
+        <span class="letter-card__cta-label">
+          Click to open
+          <span class="button__icon">→</span>
+        </span>
+        <span class="letter-card__seal">${WAX_SEAL_ICON}</span>
+      </div>
     </div>`;
 
   modalRoot.innerHTML = `
@@ -1292,10 +1300,15 @@ function burstFavoriteHearts(button) {
   const fragment = document.createDocumentFragment();
   const nodes = [];
 
+  // The spread follows the viewport so the burst reads the same on a phone
+  // and on a 1920px monitor.
+  const ratio = Math.min(Math.max(window.innerWidth / 1440, 0.72), 1.3);
+
   const ring = document.createElement("span");
   ring.className = "heart-burst__ring";
   ring.style.left = `${originX}px`;
   ring.style.top = `${originY}px`;
+  ring.style.setProperty("--burst-ratio", ratio.toFixed(2));
   ring.addEventListener("animationend", () => ring.remove(), { once: true });
   fragment.appendChild(ring);
   nodes.push(ring);
@@ -1303,8 +1316,8 @@ function burstFavoriteHearts(button) {
   for (let index = 0; index < HEART_BURST_COUNT; index += 1) {
     const angle =
       (index / HEART_BURST_COUNT) * Math.PI * 2 + (Math.random() - 0.5) * 0.46;
-    const distance = 54 + Math.random() * 66;
-    const size = 14 + Math.random() * 8;
+    const distance = (54 + Math.random() * 66) * ratio;
+    const size = (14 + Math.random() * 8) * ratio;
 
     const particle = document.createElement("span");
     particle.className = "heart-burst__particle";

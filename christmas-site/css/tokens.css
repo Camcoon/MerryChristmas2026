@@ -1,5 +1,13 @@
 /* ==========================================================================
-   Design tokens — colors, typography, spacing, and the architectural grid.
+   Design tokens — fluid type, spacing, radii and the page grid.
+
+   Every size that carries layout uses one shape:
+
+     clamp(min, rem + vw, max)
+
+   The `rem` part keeps browser text zoom and pinch-zoom working, the `vw`
+   part makes the scale continuous from 360px to 1600px+, and every max is
+   capped at (or under) 2.5x its min so nothing blows out on a phone.
    ========================================================================== */
 
 :root {
@@ -29,13 +37,36 @@
   --paper-speck: rgba(27, 59, 43, 0.035);
   --paper-warmth: rgba(200, 162, 83, 0.055);
 
-  /* Typography */
+  /* Typography families */
   --font-display: "Playfair Display", Georgia, "Times New Roman", serif;
   --font-body: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
   --font-serif: "Playfair Display", Georgia, "Times New Roman", serif;
   --font-script: "Caveat", "Segoe Print", cursive;
 
-  /* Spacing scale */
+  /* ---------------------------------------------------------------------
+     Fluid type scale — five roles, each 360px → 1600px
+     --------------------------------------------------------------------- */
+  --fs-body: clamp(1rem, 0.92rem + 0.35vw, 1.2rem);
+  --fs-lead: clamp(1rem, 0.95rem + 0.28vw, 1.15rem);
+  --fs-h1: clamp(2.25rem, 1.4rem + 3.2vw, 4.5rem);
+  --fs-h2: clamp(1.5rem, 1.15rem + 1.35vw, 2.45rem);
+  --fs-h3: clamp(1.05rem, 0.95rem + 0.5vw, 1.4rem);
+  --fs-nav: clamp(0.8125rem, 0.76rem + 0.26vw, 1rem);
+  --fs-button: clamp(0.875rem, 0.82rem + 0.26vw, 1rem);
+  --fs-small: clamp(0.8125rem, 0.79rem + 0.12vw, 0.9rem);
+  --fs-caption: clamp(0.95rem, 0.86rem + 0.38vw, 1.2rem);
+  --fs-script: clamp(1.125rem, 1rem + 0.6vw, 1.6rem);
+  --fs-badge: clamp(0.75rem, 0.7rem + 0.2vw, 0.85rem);
+
+  /* ---------------------------------------------------------------------
+     Fluid spacing — section rhythm, card padding, gutters
+     --------------------------------------------------------------------- */
+  --space-section: clamp(2rem, 1.35rem + 2.9vw, 4.5rem);
+  --space-card: clamp(1.25rem, 0.95rem + 1.35vw, 2.75rem);
+  --space-gap: clamp(0.75rem, 0.62rem + 0.58vw, 1.5rem);
+  --space-block: clamp(1.25rem, 0.95rem + 1.35vw, 2.5rem);
+
+  /* Micro scale — icon gaps, hairlines, badge insets */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -44,12 +75,27 @@
   --space-6: 32px;
   --space-7: 40px;
   --space-8: 48px;
-  --section-spacing: clamp(32px, 6vw, 48px);
+
+  /* Kept for older references */
+  --section-spacing: var(--space-section);
+
+  /* ---------------------------------------------------------------------
+     Page grid — one container shared by header, main and footer
+     --------------------------------------------------------------------- */
+  --page-width: 1360px;
+  --page-gutter: clamp(1.5rem, 4vw, 5rem);
+  --page-edge: max(
+    calc(var(--page-gutter) / 2),
+    env(safe-area-inset-left, 0px),
+    env(safe-area-inset-right, 0px)
+  );
+  --header-height: clamp(3.5rem, 3.1rem + 1.6vw, 4.75rem);
 
   /* Layout & shape */
-  --max-content-width: 1080px;
-  --radius-card: 10px;
-  --radius-control: 6px;
+  --max-content-width: var(--page-width);
+  --radius-card: clamp(8px, 0.5rem + 0.25vw, 14px);
+  --radius-control: clamp(5px, 0.32rem + 0.16vw, 8px);
+  --tap-size: 44px;
 }
 
 /* --------------------------------------------------------------------------
@@ -82,7 +128,7 @@ body {
   min-height: 100vh;
   color: var(--color-ink-soft);
   font-family: var(--font-body);
-  font-size: 16px;
+  font-size: var(--fs-body);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -129,10 +175,12 @@ h6 {
   color: var(--color-ink);
   font-family: var(--font-display);
   line-height: 1.15;
+  text-wrap: balance;
 }
 
 p {
   margin: 0;
+  text-wrap: pretty;
 }
 
 img {
