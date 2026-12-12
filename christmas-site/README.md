@@ -24,6 +24,13 @@ tablets, and desktops, and respects reduced-motion preferences.
 A local server is needed because the page uses ES modules, which browsers block
 when a file is opened directly from disk.
 
+> **Want a link you can open on your phone, without deploying?** With the server
+> still running, install `cloudflared`
+> ([Windows: `winget install --id Cloudflare.cloudflared --exact`](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/))
+> and run `cloudflared tunnel --url http://localhost:3000` in a second terminal.
+> It prints a temporary `trycloudflare.com` address you can open anywhere. The
+> link changes each time and anyone holding it can see the site and its photos.
+
 ---
 
 ## Update the site in under 2 minutes

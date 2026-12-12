@@ -1,7 +1,7 @@
 # Merry Christmas 2026 🎄
 
 A personal Christmas gift website — a digital scrapbook and love letter for
-Tsy-Ann, celebrating six years together (2020 – 2026).
+Tsy-Ann, celebrating four years together (2022 – 2026).
 
 It's intentionally warm and quiet: warm off-white paper, a faint architectural
 grid, muted forest-green ink, and just enough gold and crimson to feel like the
@@ -12,7 +12,7 @@ can be opened almost anywhere and updated in minutes.
 
 - **Hero** — a bold "Merry Christmas, My Love!" headline, a short intro, and a
   photo frame that falls back to a tidy placeholder until a real photo is added.
-- **Our Six Year Journey** — an interactive timeline of Year 1 through Year 6.
+- **Our Four Year Journey** — an interactive timeline of Year 1 through Year 6.
   Click a year to reveal that year's memories and photos. Content stays put
   until it's added in the data file.
 - **A Personal Letter From Me** — a letter card that opens into a full, readable
@@ -92,6 +92,64 @@ npx serve christmas-site
 Leave the terminal open while you use the site. **Stop the server** with
 `Ctrl+C`. If port 3000 is already taken, use another port and open that one
 instead, e.g. `python -m http.server 8000` → <http://localhost:8000>.
+
+## Share it without deploying (temporary link)
+
+A quick tunnel turns the server running on your own computer into a public
+`https://` link. No account and no deploy — handy for opening the site on your
+phone or sending a preview. The link is random, changes every run, and stops
+working when you close the tunnel, so use Netlify or GitHub Pages (see
+[Deploy](#deploy)) for the real thing.
+
+**1. Install `cloudflared`** (once).
+
+Windows, in PowerShell:
+
+```powershell
+winget install --id Cloudflare.cloudflared --exact
+```
+
+macOS:
+
+```bash
+brew install cloudflared
+```
+
+On Linux (or without a package manager), download the binary from Cloudflare:
+<https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/>.
+If Windows says `cloudflared` is not recognized right after installing, open a
+new terminal so it picks up the updated `PATH`.
+
+**2. Start the site on port 3000** exactly as above and leave it running:
+
+```bash
+npx serve christmas-site
+```
+
+**3. In a second terminal, start the tunnel.**
+
+```bash
+cloudflared tunnel --url http://localhost:3000
+```
+
+**4. Copy the link** it prints — the box looks like this:
+
+```text
+|  Your quick Tunnel has been created! Visit it at (it may take some time to be reachable):  |
+|  https://grey-protection-weather-gen.trycloudflare.com                                     |
+```
+
+Open that URL, or send it. It can take up to a minute before the address starts
+resolving; if the browser says it can't find the site, wait and reload. On
+Windows you can clear a stale lookup with `ipconfig /flushdns`.
+
+**5. Stop it** with `Ctrl+C` in the tunnel terminal, then `Ctrl+C` in the server
+terminal.
+
+Anything served from `christmas-site/` is reachable through the link, including
+the photos in `assets/images/` — so treat the URL as shareable with the person
+you're sending it to, not with the whole internet. Only the person running the
+tunnel can start it, and nothing is uploaded anywhere.
 
 ## Make it yours
 
