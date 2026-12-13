@@ -138,11 +138,36 @@ letter: {
 - `paragraphs` is one string per paragraph in the pop-up letter.
 - `signature` is the closing line.
 
+### 4. Add music (optional)
+
+Copy songs into `assets/audio/` and run `node scripts/sync-globe-images.js`.
+Files play in filename order, so name them `01-…`, `02-…` and so on. MP3 and
+M4A work everywhere (including iPad and iPhone); WAV, OGG and FLAC are also
+picked up. See `assets/audio/README.md`.
+
+Music is opt-in: the cover offers **Unwrap Gift** (starts the music) and
+**Open without music**. Without tracks, the cover says "Open quietly", the
+Music pill hides, and no audio file is ever requested.
+
+### 5. Best Moments and the keepsake
+
+Favorite one photo from each year (2022–2026) and the journey card reveals
+**Watch Our Best Moments**. It plays the five favorites as a full-screen reel,
+then draws a Polaroid keepsake strip of the five photos. **Save Our Keepsake**
+shares it on phones/tablets and downloads a PNG elsewhere.
+
+To preview before filling every year, open the site with
+`?previewSlideshow=1`, or run `window.previewBestMomentsSlideshow()` in the
+browser console. Previews use whatever you've liked, topped up with 2022 photos.
+
 ### Quick reference
 
 | What you want to change      | Where in `js/content.js`                      |
 | ---------------------------- | --------------------------------------------- |
 | Brand name                   | `brand`                                       |
+| Cover text and buttons       | `unwrap.*`                                    |
+| Music pill labels            | `music.*`                                     |
+| Best Moments labels          | `bestMoments.*`                               |
 | Headline and intro           | `hero.headline`, `hero.intro`                 |
 | Hero photo                   | `hero.photo.src`, `hero.photo.alt`            |
 | Timeline heading and summary | `journey.title`, `journey.summaryPlaceholder` |
@@ -211,6 +236,12 @@ and test it with your phone camera before printing.
 - **Changes are not showing** — hard-refresh with `Ctrl + Shift + R`
   (`Cmd + Shift + R` on Mac).
 - **The letter will not open** — check the console for an error in `js/content.js`.
+- **Music will not start** — browsers only allow sound after a tap. Use
+  **Unwrap Gift** or the Music pill, and make sure the files are in
+  `assets/audio/` and the sync script has been re-run.
+- **No "Watch Our Best Moments" button** — each year needs at least one photo,
+  and you need a favorite from every year. Preview early with
+  `?previewSlideshow=1`.
 
 ---
 

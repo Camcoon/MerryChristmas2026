@@ -2,9 +2,10 @@
  * AUTO-GENERATED FILE — do not edit by hand.
  *
  * Built by scripts/sync-globe-images.js from the photos inside
- * assets/images/globes/<year>/ and assets/images/hero/.
+ * assets/images/globes/<year>/, assets/images/hero/ and the music in
+ * assets/audio/.
  *
- * Add or remove photos, then run:
+ * Add or remove media, then run:
  *   node christmas-site/scripts/sync-globe-images.js
  */
 
@@ -49,3 +50,5 @@ window.GLOBE_IMAGES = {
 };
 
 window.HERO_IMAGES = [];
+
+window.SITE_AUDIO = [];

@@ -19,6 +19,54 @@ export const SITE_CONTENT = {
       placeholderLabel: "OUR FAVORITE PHOTO TOGETHER (1200 x 500)",
     },
   },
+  // ---------------------------------------------------------------------------
+  // GIFT COVER — the opaque "Tap to Unwrap" curtain shown on a fresh visit.
+  // Everything visible on the cover comes from here.
+  // ---------------------------------------------------------------------------
+  unwrap: {
+    eyebrow: "A Christmas Surprise",
+    title: "Tap to Unwrap Your Gift",
+    subtitle: "Before you open the real gift…",
+    hint: "Turn your sound on for the full experience.",
+    primaryCta: "Unwrap Gift",
+    secondaryCta: "Open quietly",
+    // Shown instead of the secondaryCta when at least one track is in
+    // assets/audio/. Keeps music genuinely opt-in.
+    musicOptOut: "Open without music",
+    tag: "FOR YOU",
+    sealMonogram: "♥",
+  },
+  music: {
+    onLabel: "Music: On",
+    offLabel: "Music: Off",
+    playLabel: "Turn music on",
+    pauseLabel: "Turn music off",
+  },
+  bestMoments: {
+    title: "Our Best Moments",
+    counterLabel: "A look back",
+    unlockEyebrow: "All five favorites chosen",
+    unlockBody: "Five years, one little reel — made just for you.",
+    unlockCta: "Watch Our Best Moments",
+    toastTitle: "Your Best Moments are ready",
+    toastBody: "All five years have a favorite. Watch the reel, then save the keepsake.",
+    toastAction: "Watch now",
+    finaleEyebrow: "One last gift",
+    finaleTitle: "Our Keepsake",
+    finaleBody:
+      "A Polaroid strip of every favorite year, stitched together and ready to keep.",
+    saveCta: "Save Our Keepsake",
+    preparingCta: "Preparing keepsake…",
+    replayCta: "Replay Slideshow",
+    closeLabel: "Close slideshow",
+    playLabel: "Pause slideshow",
+    pauseLabel: "Play slideshow",
+    previousLabel: "Previous moment",
+    nextLabel: "Next moment",
+    keepsakeHeader: "OUR JOURNEY • 2022 – 2026",
+    keepsakeFooter: "Merry Christmas 2026",
+    keepsakeSignature: "with all my love",
+  },
   journey: {
     title: "OUR JOURNEY (2022 – 2026)",
     summaryPlaceholder:

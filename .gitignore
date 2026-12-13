@@ -35,3 +35,15 @@ christmas-site/assets/images/**/*
 !christmas-site/assets/images/**/
 !christmas-site/assets/images/**/.gitkeep
 !christmas-site/assets/images/**/README.md
+
+# Never commit audio tracks inside the site, matching the photo rules.
+# Bracket classes keep the match case-insensitive on every platform.
+christmas-site/assets/audio/**/*
+!christmas-site/assets/audio/**/
+!christmas-site/assets/audio/**/.gitkeep
+!christmas-site/assets/audio/**/README.md
+*.[mM][pP]3
+*.[mM]4[aA]
+*.[wW][aA][vV]
+*.[oO][gG][gG]
+*.[fF][lL][aA][cC]

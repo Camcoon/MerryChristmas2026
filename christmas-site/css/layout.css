@@ -156,7 +156,8 @@ section[id] {
   opacity: 0.55;
 }
 
-.snow-toggle {
+.snow-toggle,
+.music-toggle {
   display: inline-flex;
   flex: 0 0 auto;
   align-items: center;
@@ -175,25 +176,37 @@ section[id] {
   cursor: pointer;
   transition:
     background-color 150ms ease,
-    border-color 150ms ease;
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+/* A hidden pill must stay hidden: the class rule above beats [hidden]. */
+.music-toggle[hidden] {
+  display: none;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .snow-toggle:hover {
+  .snow-toggle:hover,
+  .music-toggle:hover {
     border-color: var(--color-gold);
     background: var(--color-snow);
   }
 }
 
-.snow-toggle__dot {
+.snow-toggle__dot,
+.music-toggle__dot {
   width: clamp(6px, 0.3rem + 0.15vw, 8px);
   height: clamp(6px, 0.3rem + 0.15vw, 8px);
   border-radius: 50%;
   background: var(--color-gold);
   box-shadow: 0 0 8px rgba(200, 162, 83, 0.7);
+  transition:
+    background-color 150ms ease,
+    box-shadow 150ms ease;
 }
 
-.snow-toggle[aria-pressed="false"] .snow-toggle__dot {
+.snow-toggle[aria-pressed="false"] .snow-toggle__dot,
+.music-toggle[aria-pressed="false"] .music-toggle__dot {
   background: var(--color-muted);
   box-shadow: none;
 }
@@ -269,6 +282,11 @@ section[id] {
   border-radius: var(--radius-control);
 }
 
+/* The <audio> controller is programmatic only. */
+.site-audio {
+  display: none;
+}
+
 /* --------------------------------------------------------------------------
    Touch ergonomics
    -------------------------------------------------------------------------- */
@@ -278,7 +296,8 @@ section[id] {
     --tap-size: 48px;
   }
 
-  .snow-toggle {
+  .snow-toggle,
+  .music-toggle {
     min-width: 48px;
     min-height: 48px;
   }
@@ -294,6 +313,14 @@ section[id] {
 @media (max-width: 620px) {
   .site-nav__link[href="#home"],
   .site-nav__dot {
+    display: none;
+  }
+}
+
+/* With both pills on a phone, the journey anchor would force a second row.
+   The brand and the two toggles keep the header on one clean line. */
+@media (max-width: 560px) {
+  .site-header.has-music .site-nav__link {
     display: none;
   }
 }

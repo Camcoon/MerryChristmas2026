@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Builds js/globe-images.js from the photos in assets/images/.
+ * Builds js/globe-images.js from the photos in assets/images/ and the music in
+ * assets/audio/.
  *
  * Zero dependencies — Node's built-in `fs` and `path` only.
  *
@@ -9,7 +10,9 @@
  *
  * Reads:   assets/images/globes/{2022,2023,2024,2025,2026}/*.{jpg,jpeg,png,webp,avif}
  *          assets/images/hero/*.{jpg,jpeg,png,webp,avif}
- * Writes:  js/globe-images.js  →  window.GLOBE_IMAGES, window.HERO_IMAGES
+ *          assets/audio/*.{mp3,m4a,ogg,wav,flac}
+ * Writes:  js/globe-images.js  →  window.GLOBE_IMAGES, window.HERO_IMAGES,
+ *                                window.SITE_AUDIO
  *
  * Captions are NOT written here — add them to `photoCaptions` in js/content.js,
  * keyed by the exact filename, so re-running this script never overwrites them.
@@ -26,6 +29,7 @@ const SITE_ROOT = path.resolve(
 const IMAGES_DIR = path.join(SITE_ROOT, "assets", "images");
 const GLOBES_DIR = path.join(IMAGES_DIR, "globes");
 const HERO_DIR = path.join(IMAGES_DIR, "hero");
+const AUDIO_DIR = path.join(SITE_ROOT, "assets", "audio");
 const OUTPUT_FILE = path.join(SITE_ROOT, "js", "globe-images.js");
 
 const GLOBE_YEARS = ["2022", "2023", "2024", "2025", "2026"];
@@ -38,6 +42,10 @@ const SUPPORTED_EXTENSIONS = new Set([
 ]);
 // Browsers cannot reliably decode HEIC/HEIF, so they are skipped and reported.
 const NEEDS_CONVERSION_EXTENSIONS = new Set([".heic", ".heif"]);
+
+// MP3 and M4A (AAC) are the safest pair for iPadOS/iOS Safari. Ogg and WAV
+// work in most browsers; FLAC is listed so it is reported rather than missed.
+const AUDIO_EXTENSIONS = new Set([".mp3", ".m4a", ".ogg", ".wav", ".flac"]);
 
 /** Natural numeric sort: photo1 < photo2 < photo9 < photo10. */
 function byNaturalOrder(a, b) {
@@ -75,6 +83,13 @@ function listNeedsConversion(folder) {
   return listFiles(folder).filter((name) =>
     NEEDS_CONVERSION_EXTENSIONS.has(path.extname(name).toLowerCase()),
   );
+}
+
+/** Lists supported audio files in assets/audio/, naturally sorted. */
+function listAudio(folder) {
+  return listFiles(folder)
+    .filter((name) => AUDIO_EXTENSIONS.has(path.extname(name).toLowerCase()))
+    .sort(byNaturalOrder);
 }
 
 /** `01-christmas-eve.jpg` → `Christmas Eve` */
@@ -125,18 +140,29 @@ function collectHeroPhotos() {
   });
 }
 
+/** One entry per audio file; `src` is URL-safe and relative to index.html. */
+function collectAudioTracks() {
+  return listAudio(AUDIO_DIR).map((filename) => ({
+    filename,
+    src: toUrlPath(["assets", "audio", filename]),
+    title: titleFromFilename(filename) || filename,
+  }));
+}
+
 const globes = Object.fromEntries(
   GLOBE_YEARS.map((year) => [year, collectGlobePhotos(year)]),
 );
 const hero = collectHeroPhotos();
+const audio = collectAudioTracks();
 
 const contents = `/**
  * AUTO-GENERATED FILE — do not edit by hand.
  *
  * Built by scripts/sync-globe-images.js from the photos inside
- * assets/images/globes/<year>/ and assets/images/hero/.
+ * assets/images/globes/<year>/, assets/images/hero/ and the music in
+ * assets/audio/.
  *
- * Add or remove photos, then run:
+ * Add or remove media, then run:
  *   node christmas-site/scripts/sync-globe-images.js
  */
 
@@ -144,6 +170,8 @@ const contents = `/**
 window.GLOBE_IMAGES = ${JSON.stringify(globes, null, 2)};
 
 window.HERO_IMAGES = ${JSON.stringify(hero, null, 2)};
+
+window.SITE_AUDIO = ${JSON.stringify(audio, null, 2)};
 `;
 
 mkdirSync(path.dirname(OUTPUT_FILE), { recursive: true });
@@ -161,6 +189,13 @@ console.log(
   )}`,
 );
 console.log(`[globe-images] ${perYear}  |  hero: ${hero.length}`);
+console.log(
+  `[globe-images] audio: ${audio.length} track${audio.length === 1 ? "" : "s"}${
+    audio.length > 0
+      ? `  |  ${audio.map((track) => track.filename).join(", ")}`
+      : "  |  assets/audio/ is empty — the Music pill stays hidden"
+  }`,
+);
 
 const needsConversion = [
   ...GLOBE_YEARS.flatMap((year) =>

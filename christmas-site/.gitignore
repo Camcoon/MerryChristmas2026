@@ -30,3 +30,15 @@ assets/images/**/*
 !assets/images/**/
 !assets/images/**/.gitkeep
 !assets/images/**/README.md
+
+# Never commit audio tracks. Case-insensitive on every platform by using
+# bracketed character classes, matching how the photo rules work above.
+*.[mM][pP]3
+*.[mM]4[aA]
+*.[wW][aA][vV]
+*.[oO][gG][gG]
+*.[fF][lL][aA][cC]
+assets/audio/**/*
+!assets/audio/**/
+!assets/audio/**/.gitkeep
+!assets/audio/**/README.md
