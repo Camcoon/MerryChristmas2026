@@ -768,6 +768,26 @@
   object-position: 50% 25%;
 }
 
+.year-gallery:not([data-layout="5"])
+  .year-gallery__frame[data-fit="contain"]
+  > .year-gallery__button,
+.year-gallery:not([data-layout="5"])
+  .year-gallery__frame[data-fit="contain"]
+  > .year-gallery__img {
+  background-color: #f1eadc;
+  box-shadow:
+    inset 0 0 0 1px rgba(200, 162, 83, 0.28),
+    inset 0 1px 5px rgba(78, 58, 28, 0.12);
+}
+
+.year-gallery:not([data-layout="5"])
+  .year-gallery__frame[data-fit="contain"]
+  .year-gallery__img {
+  background: transparent;
+  object-fit: contain;
+  object-position: center;
+}
+
 .year-gallery__caption {
   flex: 0 0 auto;
   margin: clamp(6px, 0.4rem + 0.3vw, 10px) 2px 1px;

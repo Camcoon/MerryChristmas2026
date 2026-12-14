@@ -148,6 +148,12 @@ export const SITE_CONTENT = {
     // Optional per-file object-position overrides, for example:
     // 2023: { "photo1-2023.jpg": "50% 20%" },
   },
+  photoFit: {
+    2022: {
+      "photo1-2022.jpg": "contain",
+      "photo5-2022.jpg": "contain",
+    },
+  },
   letter: {
     title: "A PERSONAL LETTER FROM ME",
     preview:

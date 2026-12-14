@@ -752,6 +752,15 @@ function imageOrientation(width, height) {
   return width > height ? "landscape" : "portrait";
 }
 
+function needsContainFit(width, height) {
+  if (!Number.isFinite(width) || !Number.isFinite(height) || !width || !height) {
+    return false;
+  }
+
+  const aspectRatio = width / height;
+  return aspectRatio < 0.85 || aspectRatio > 1.85;
+}
+
 /** The on-disk filename for a (possibly URL-encoded) src. */
 function photoFilename(src) {
   const pathOnly = String(src).split(/[?#]/)[0];
@@ -1070,6 +1079,11 @@ function yearGalleryMarkup(year) {
     >
       ${photos
         .map((photo, index) => {
+          const manualFit =
+            SITE_CONTENT.photoFit?.[yearKey]?.[photo.filename] === "contain";
+          const shouldContain =
+            manualFit ||
+            (photos.length !== 5 && needsContainFit(photo.width, photo.height));
           const focus = SITE_CONTENT.photoFocus?.[yearKey]?.[photo.filename];
           const objectPosition =
             typeof focus === "string" && CSS.supports("object-position", focus)
@@ -1117,7 +1131,7 @@ function yearGalleryMarkup(year) {
 
           return `<figure class="year-gallery__frame" data-orientation="${escapeAttribute(
             photo.orientation || "unknown",
-          )}">${content}${favoriteMarkup}${captionMarkup}</figure>`;
+          )}"${shouldContain ? ' data-fit="contain"' : ""}>${content}${favoriteMarkup}${captionMarkup}</figure>`;
         })
         .join("")}
     </div>`;
@@ -1138,9 +1152,21 @@ function setupPhotoLightbox() {
       }
 
       const figure = image.closest(".year-gallery__frame");
-      if (!figure || figure.dataset.orientation !== "unknown") return;
-      figure.dataset.orientation =
-        imageOrientation(image.naturalWidth, image.naturalHeight) || "square";
+      if (!figure) return;
+
+      if (figure.dataset.orientation === "unknown") {
+        figure.dataset.orientation =
+          imageOrientation(image.naturalWidth, image.naturalHeight) || "square";
+      }
+
+      const gallery = figure.closest(".year-gallery");
+      if (
+        gallery?.dataset.layout !== "5" &&
+        !figure.dataset.fit &&
+        needsContainFit(image.naturalWidth, image.naturalHeight)
+      ) {
+        figure.dataset.fit = "contain";
+      }
     },
     true,
   );
