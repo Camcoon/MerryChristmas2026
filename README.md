@@ -156,6 +156,21 @@ tunnel can start it, and nothing is uploaded anywhere.
 Open `christmas-site/js/content.js` — it is the single source of truth for the
 site.
 
+## Adding New Photos
+
+Drop globe photos into the matching year folder under
+`christmas-site/assets/images/globes/`, then run this from the repository root:
+
+```bash
+node christmas-site/scripts/sync-globe-images.js
+```
+
+The command refreshes `globe-images.js` with available image dimensions and
+orientations. The gallery automatically chooses a balanced layout for 1, 2, 3,
+4, 5, 6, or 7+ photos and shows `YYYY Memory #N — caption coming soon` until a
+custom caption is added to `christmas-site/js/content.js`. Optional per-photo
+focal points can be set in its `photoFocus` map.
+
 **Add a photo**
 
 1. Drop the image into `christmas-site/assets/images/` (e.g. `hero.jpg`).

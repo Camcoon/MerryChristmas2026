@@ -22,6 +22,14 @@ and `README.md`.
 - Never run `git clean -fdx` and never `git reset --hard` in a way that removes
   ignored files inside `christmas-site/assets/images/`.
 
+## Globe Photo Layout & Caption Rules
+
+- Always run `node christmas-site/scripts/sync-globe-images.js` after adding,
+  renaming, or removing photos. This command is also documented in the README.
+- Never hardcode year-specific gallery CSS. Rely on the automatic
+  `data-layout="1"|"2"|"3"|"4"|"5"|"6"|"many"` system.
+- Never commit image files in `christmas-site/assets/images/`.
+
 ## Repository layout
 
 The repo is just the static site and its docs: `christmas-site/`, `docs/`,

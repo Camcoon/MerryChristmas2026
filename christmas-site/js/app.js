@@ -734,8 +734,22 @@ function normalisePhotos(value, yearKey) {
         filename,
         caption,
         alt: caption || (typeof photo.alt === "string" ? photo.alt : ""),
+        width: Number.isFinite(photo.width) ? photo.width : null,
+        height: Number.isFinite(photo.height) ? photo.height : null,
+        orientation:
+          ["portrait", "landscape", "square"].includes(photo.orientation)
+            ? photo.orientation
+            : imageOrientation(photo.width, photo.height),
       };
     });
+}
+
+function imageOrientation(width, height) {
+  if (!Number.isFinite(width) || !Number.isFinite(height) || !width || !height) {
+    return null;
+  }
+  if (width === height) return "square";
+  return width > height ? "landscape" : "portrait";
 }
 
 /** The on-disk filename for a (possibly URL-encoded) src. */
@@ -1050,14 +1064,20 @@ function yearGalleryMarkup(year) {
       class="year-gallery${photos.length === 1 ? " year-gallery--single" : ""}"
       data-gallery-year="${escapeAttribute(yearKey)}"
       data-photo-count="${photos.length}"
+      data-layout="${photos.length <= 6 ? photos.length : "many"}"
       role="group"
       aria-label="Photos from ${label}"
     >
       ${photos
         .map((photo, index) => {
+          const focus = SITE_CONTENT.photoFocus?.[yearKey]?.[photo.filename];
+          const objectPosition =
+            typeof focus === "string" && CSS.supports("object-position", focus)
+              ? ` style="object-position: ${escapeAttribute(focus)}"`
+              : "";
           const image = `<img class="year-gallery__img" src="${escapeAttribute(
             photo.src,
-          )}" alt="${escapeAttribute(photo.alt)}" loading="lazy" decoding="async" />`;
+          )}" alt="${escapeAttribute(photo.alt)}"${objectPosition} loading="lazy" decoding="async" />`;
 
           const content = canEnlarge
             ? `<button
@@ -1072,11 +1092,10 @@ function yearGalleryMarkup(year) {
                >${image}</button>`
             : image;
 
-          const captionMarkup = photo.caption
-            ? `<figcaption class="year-gallery__caption">${escapeText(
-                photo.caption,
-              )}</figcaption>`
-            : "";
+          const caption = photo.caption || fallbackCaption(yearKey, index);
+          const captionMarkup = `<figcaption class="year-gallery__caption">${escapeText(
+            caption,
+          )}</figcaption>`;
 
           const favoriteMarkup = `
             <span class="year-gallery__badge" aria-hidden="true">
@@ -1096,7 +1115,9 @@ function yearGalleryMarkup(year) {
               )}"
             >${HEART_ICON}</button>`;
 
-          return `<figure class="year-gallery__frame">${content}${favoriteMarkup}${captionMarkup}</figure>`;
+          return `<figure class="year-gallery__frame" data-orientation="${escapeAttribute(
+            photo.orientation || "unknown",
+          )}">${content}${favoriteMarkup}${captionMarkup}</figure>`;
         })
         .join("")}
     </div>`;
@@ -1105,6 +1126,25 @@ function yearGalleryMarkup(year) {
 let openPhotoLightbox = null;
 
 function setupPhotoLightbox() {
+  document.addEventListener(
+    "load",
+    (event) => {
+      const image = event.target;
+      if (
+        !(image instanceof HTMLImageElement) ||
+        !image.matches(".year-gallery__img")
+      ) {
+        return;
+      }
+
+      const figure = image.closest(".year-gallery__frame");
+      if (!figure || figure.dataset.orientation !== "unknown") return;
+      figure.dataset.orientation =
+        imageOrientation(image.naturalWidth, image.naturalHeight) || "square";
+    },
+    true,
+  );
+
   const root = document.createElement("div");
   root.className = "photo-lightbox";
   root.dataset.photoLightbox = "";
@@ -1198,7 +1238,11 @@ function setupPhotoLightbox() {
     const photo = state.photos[state.index];
     if (!photo) return;
 
-    const captionText = photo.caption || photo.alt;
+    const captionText =
+      photo.caption ||
+      (state.yearKey
+        ? fallbackCaption(state.yearKey, state.index)
+        : photo.alt);
 
     image.src = photo.src;
     image.alt = photo.alt;

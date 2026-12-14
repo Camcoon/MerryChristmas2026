@@ -590,6 +590,14 @@
   border-top: 1px solid rgba(200, 162, 83, 0.32);
 }
 
+@container journey (min-width: 680px) {
+  .journey-full > .year-detail:has(.year-gallery[data-layout="5"]),
+  .journey-full > .year-detail:has(.year-gallery[data-layout="6"]),
+  .journey-full > .year-detail:has(.year-gallery[data-layout="many"]) {
+    grid-column: 1 / -1;
+  }
+}
+
 .journey-detail .year-detail {
   padding-left: var(--space-5);
   border-left: 3px solid var(--color-gold);
@@ -673,107 +681,24 @@
 
 .year-gallery {
   display: grid;
-  grid-template-columns: repeat(
-    auto-fit,
-    minmax(min(clamp(220px, 24vw, 320px), 100%), 1fr)
-  );
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
   gap: var(--space-gap);
   margin-top: var(--space-4);
 }
 
-.year-gallery--single {
-  grid-template-columns: minmax(0, min(100%, 24rem));
-}
-
-/* Five-photo globes (2023 and any future five-photo year): a bento collage
-   from tablet up, one comfortable column on phones. The count attribute is
-   set by js/app.js, so adding a fifth photo is all a new year needs. */
-.year-gallery[data-photo-count="5"] {
+.year-gallery[data-layout="1"] {
   grid-template-columns: minmax(0, 1fr);
-}
-
-/* Phones: one column, each photo at its own aspect ratio, nothing squished. */
-@container year (max-width: 679px) {
-  .year-gallery[data-photo-count="5"] .year-gallery__img {
-    width: 100%;
-    height: auto;
-    aspect-ratio: auto;
-  }
-}
-
-@container year (min-width: 680px) {
-  .year-gallery[data-photo-count="5"] {
-    grid-template-columns: 38fr 25fr 37fr;
-    grid-template-rows: 38fr 20fr 42fr;
-    gap: clamp(0.75rem, 1.4cqi, 1.25rem);
-    height: clamp(540px, 60cqi, 780px);
-  }
-  /* One card per grid cell, stretching flush to all four seams. */
-  .year-gallery[data-photo-count="5"] > .year-gallery__frame {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    min-width: 0;
-    min-height: 0;
-  }
-
-  /* Natural left-to-right, top-to-bottom reading and lightbox order. */
-  .year-gallery[data-photo-count="5"] > .year-gallery__frame:nth-child(1) {
-    grid-column: 1;
-    grid-row: 1;
-  }
-
-  .year-gallery[data-photo-count="5"] > .year-gallery__frame:nth-child(2) {
-    grid-column: 2 / 4;
-    grid-row: 1 / 3;
-  }
-
-  .year-gallery[data-photo-count="5"] > .year-gallery__frame:nth-child(3) {
-    grid-column: 1;
-    grid-row: 2 / 4;
-  }
-
-  .year-gallery[data-photo-count="5"] > .year-gallery__frame:nth-child(4) {
-    grid-column: 2;
-    grid-row: 3;
-  }
-
-  .year-gallery[data-photo-count="5"] > .year-gallery__frame:nth-child(5) {
-    grid-column: 3;
-    grid-row: 3;
-  }
-
-  /* The photo fills whatever the caption leaves, at any tile size. */
-  .year-gallery[data-photo-count="5"] .year-gallery__button {
-    flex: 1 1 0;
-    min-height: 0;
-    overflow: hidden;
-  }
-
-  .year-gallery[data-photo-count="5"] .year-gallery__img {
-    width: 100%;
-    height: 100%;
-    aspect-ratio: auto;
-    object-fit: cover;
-  }
-
-  .year-gallery[data-photo-count="5"]
-    > .year-gallery__frame
-    > .year-gallery__img {
-    flex: 1 1 0;
-    min-height: 0;
-  }
-
-  .year-gallery[data-photo-count="5"] .year-gallery__caption {
-    flex: 0 0 auto;
-    margin: clamp(6px, 0.5cqi, 10px) 2px 1px;
-    font-size: clamp(0.78rem, 0.68rem + 0.3cqi, 0.98rem);
-    line-height: 1.3;
-  }
+  max-width: min(100%, 680px);
+  margin-inline: auto;
 }
 
 .year-gallery__frame {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
   margin: 0;
   padding: clamp(5px, 0.4rem + 0.2vw, 8px) clamp(5px, 0.4rem + 0.2vw, 8px)
     clamp(6px, 0.5rem + 0.2vw, 10px);
@@ -816,8 +741,14 @@
 }
 
 .year-gallery__button {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 auto;
   width: 100%;
+  min-width: 0;
+  min-height: 0;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
   padding: 0;
   border: 0;
   background: none;
@@ -825,14 +756,20 @@
 }
 
 .year-gallery__img {
+  display: block;
+  flex: 1 1 0;
   width: 100%;
-  aspect-ratio: 4 / 5;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
   border-radius: 2px;
   background: #f1eadc;
   object-fit: cover;
+  object-position: 50% 25%;
 }
 
 .year-gallery__caption {
+  flex: 0 0 auto;
   margin: clamp(6px, 0.4rem + 0.3vw, 10px) 2px 1px;
   color: var(--color-crimson-dark);
   font-family: var(--font-script);
@@ -840,6 +777,121 @@
   line-height: 1.25;
   text-align: center;
   overflow-wrap: anywhere;
+}
+
+@container year (max-width: 679px) {
+  .year-gallery {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .year-gallery__frame {
+    height: auto;
+  }
+
+  .year-gallery__button {
+    aspect-ratio: auto;
+  }
+
+  .year-gallery__img {
+    flex: 0 0 auto;
+    height: auto;
+    aspect-ratio: auto;
+  }
+}
+
+@container year (min-width: 680px) {
+  .year-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .year-gallery[data-layout="1"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .year-gallery[data-layout="2"],
+  .year-gallery[data-layout="4"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .year-gallery[data-layout="3"] > .year-gallery__frame:nth-child(3) {
+    grid-column: 1 / -1;
+    width: calc(50% - var(--space-gap) / 2);
+    justify-self: center;
+  }
+
+  .year-gallery[data-layout="5"] {
+    grid-template-columns: 38fr 25fr 37fr;
+    grid-template-rows: 38fr 20fr 42fr;
+    gap: clamp(0.75rem, 1.4cqi, 1.25rem);
+    height: clamp(620px, 68cqi, 880px);
+  }
+
+  .year-gallery[data-layout="5"] > .year-gallery__frame {
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+    padding: 5px 5px 6px;
+  }
+
+  .year-gallery[data-layout="5"] > .year-gallery__frame:nth-child(1) {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .year-gallery[data-layout="5"] > .year-gallery__frame:nth-child(2) {
+    grid-column: 2 / 4;
+    grid-row: 1 / 3;
+  }
+
+  .year-gallery[data-layout="5"] > .year-gallery__frame:nth-child(3) {
+    grid-column: 1;
+    grid-row: 2 / 4;
+  }
+
+  .year-gallery[data-layout="5"] > .year-gallery__frame:nth-child(4) {
+    grid-column: 2;
+    grid-row: 3;
+  }
+
+  .year-gallery[data-layout="5"] > .year-gallery__frame:nth-child(5) {
+    grid-column: 3;
+    grid-row: 3;
+  }
+
+  .year-gallery[data-layout="5"] .year-gallery__button {
+    flex: 1 1 0;
+    min-height: 0;
+    aspect-ratio: auto;
+  }
+
+  .year-gallery[data-layout="5"] .year-gallery__img,
+  .year-gallery[data-layout="5"] > .year-gallery__frame > .year-gallery__img {
+    flex: 1 1 0;
+    height: 100%;
+    min-height: 0;
+    aspect-ratio: auto;
+  }
+
+  .year-gallery[data-layout="5"] .year-gallery__caption {
+    margin: 6px 2px 1px;
+    font-size: clamp(0.78rem, 0.68rem + 0.3cqi, 0.98rem);
+    line-height: 1.3;
+  }
+}
+
+@container year (min-width: 960px) {
+  .year-gallery[data-layout="3"],
+  .year-gallery[data-layout="6"],
+  .year-gallery[data-layout="many"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .year-gallery[data-layout="3"] > .year-gallery__frame:nth-child(3) {
+    grid-column: auto;
+    width: auto;
+    justify-self: stretch;
+  }
 }
 
 .year-gallery__button:focus-visible,
@@ -963,8 +1015,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: clamp(44px, 1.5rem + 1.4cqi, 52px);
-  height: clamp(44px, 1.5rem + 1.4cqi, 52px);
+  width: clamp(50px, 1.5rem + 1.4cqi, 52px);
+  height: clamp(50px, 1.5rem + 1.4cqi, 52px);
   padding: 0;
   border: 1px solid rgba(200, 162, 83, 0.66);
   border-radius: 50%;
@@ -1006,7 +1058,7 @@
 }
 
 .photo-like:active {
-  transform: scale(0.94);
+  transform: scale(0.97);
 }
 
 .photo-like.is-bumping {
@@ -1216,7 +1268,7 @@ body.is-modal-open {
   position: static;
   flex: 0 0 auto;
   width: auto;
-  height: clamp(44px, 3.4vw, 48px);
+  height: clamp(48px, 3.4vw, 52px);
   padding: 0 clamp(12px, 1vw, 16px);
   gap: 7px;
   border-radius: 999px;
@@ -2062,8 +2114,8 @@ body.is-modal-open {
   }
 
   .photo-like:not(.photo-like--lightbox) {
-    width: 48px;
-    height: 48px;
+    width: 50px;
+    height: 50px;
   }
 
   .photo-lightbox__close,

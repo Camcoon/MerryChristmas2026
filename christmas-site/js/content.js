@@ -144,6 +144,10 @@ export const SITE_CONTENT = {
       "photo5-2023.jpg": "2023 Memory #5 — caption coming soon",
     },
   },
+  photoFocus: {
+    // Optional per-file object-position overrides, for example:
+    // 2023: { "photo1-2023.jpg": "50% 20%" },
+  },
   letter: {
     title: "A PERSONAL LETTER FROM ME",
     preview:

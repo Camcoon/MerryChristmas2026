@@ -39,6 +39,21 @@ Open `js/content.js` in any text editor (Notepad, TextEdit, VS Code). Edit only
 the text **inside quotes**, keep the commas and brackets, and save the file.
 Refresh the browser to see your changes.
 
+## Adding New Photos
+
+Drop globe photos into any year folder under `christmas-site/assets/images/globes/`
+and run this command from the repository root:
+
+```bash
+node christmas-site/scripts/sync-globe-images.js
+```
+
+It updates `js/globe-images.js` with image dimensions and orientations. The page
+automatically selects the 1, 2, 3, 4, 5, 6, or 7+ photo layout and displays
+`YYYY Memory #N — caption coming soon` until you add a custom caption in
+`christmas-site/js/content.js`. Use its optional `photoFocus` map to adjust an
+individual photo's focal point without changing CSS.
+
 ### 1. Add a photo
 
 **Easiest — drop it into a year folder.** Copy photos into

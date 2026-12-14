@@ -20,7 +20,7 @@
  * placeholder the app uses until a real caption exists.
  */
 
-import { mkdirSync, readdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -112,24 +112,126 @@ function toUrlPath(segments) {
   return segments.map((segment) => encodeURIComponent(segment)).join("/");
 }
 
-function toPhoto(folder, filename, alt) {
+function imageOrientation(width, height) {
+  if (!width || !height) return null;
+  if (width === height) return "square";
+  return width > height ? "landscape" : "portrait";
+}
+
+/** Reads dimensions from common image headers without decoding image pixels. */
+function readImageDimensions(filePath) {
+  const buffer = readFileSync(filePath);
+  const extension = path.extname(filePath).toLowerCase();
+  let dimensions = null;
+
+  if (
+    extension === ".png" &&
+    buffer.length >= 24 &&
+    buffer.toString("hex", 0, 8) === "89504e470d0a1a0a"
+  ) {
+    dimensions = {
+      width: buffer.readUInt32BE(16),
+      height: buffer.readUInt32BE(20),
+    };
+  } else if (extension === ".jpg" || extension === ".jpeg") {
+    let offset = 2;
+    const startOfFrame = new Set([
+      0xc0, 0xc1, 0xc2, 0xc3, 0xc5, 0xc6, 0xc7, 0xc9, 0xca, 0xcb, 0xcd,
+      0xce, 0xcf,
+    ]);
+
+    while (offset + 4 < buffer.length) {
+      if (buffer[offset] !== 0xff) {
+        offset += 1;
+        continue;
+      }
+
+      while (buffer[offset] === 0xff) offset += 1;
+      const marker = buffer[offset];
+      offset += 1;
+      if (marker === 0xd9 || marker === 0xda) break;
+      if ([0x01, 0xd0, 0xd1, 0xd2, 0xd3, 0xd4, 0xd5, 0xd6, 0xd7].includes(marker)) {
+        continue;
+      }
+
+      const segmentLength = buffer.readUInt16BE(offset);
+      if (segmentLength < 2 || offset + segmentLength > buffer.length) break;
+      if (startOfFrame.has(marker) && segmentLength >= 7) {
+        dimensions = {
+          height: buffer.readUInt16BE(offset + 3),
+          width: buffer.readUInt16BE(offset + 5),
+        };
+        break;
+      }
+      offset += segmentLength;
+    }
+  } else if (
+    extension === ".webp" &&
+    buffer.length >= 30 &&
+    buffer.toString("ascii", 0, 4) === "RIFF" &&
+    buffer.toString("ascii", 8, 12) === "WEBP"
+  ) {
+    const chunk = buffer.toString("ascii", 12, 16);
+    if (chunk === "VP8X") {
+      dimensions = {
+        width: 1 + buffer.readUIntLE(24, 3),
+        height: 1 + buffer.readUIntLE(27, 3),
+      };
+    } else if (chunk === "VP8L" && buffer[20] === 0x2f) {
+      dimensions = {
+        width: 1 + ((buffer[22] & 0x3f) << 8) + buffer[21],
+        height:
+          1 +
+          ((buffer[24] & 0x0f) << 10) +
+          (buffer[23] << 2) +
+          ((buffer[22] & 0xc0) >> 6),
+      };
+    } else if (
+      chunk === "VP8 " &&
+      buffer[23] === 0x9d &&
+      buffer[24] === 0x01 &&
+      buffer[25] === 0x2a
+    ) {
+      dimensions = {
+        width: buffer.readUInt16LE(26) & 0x3fff,
+        height: buffer.readUInt16LE(28) & 0x3fff,
+      };
+    }
+  }
+
+  if (!dimensions?.width || !dimensions?.height) {
+    return { width: null, height: null, orientation: null };
+  }
+
+  return {
+    ...dimensions,
+    orientation: imageOrientation(dimensions.width, dimensions.height),
+  };
+}
+
+function toPhoto(folder, filename, alt, dimensions) {
   return {
     // Raw name on disk — used by js/content.js `photoCaptions` lookups.
     filename,
     // URL-safe src, e.g. `My photo #1.jpg` → `My%20photo%20%231.jpg`.
     src: toUrlPath(["assets", "images", ...folder.split("/"), filename]),
     alt,
+    width: dimensions.width,
+    height: dimensions.height,
+    orientation: dimensions.orientation,
   };
 }
 
 function collectGlobePhotos(year) {
-  return listImages(path.join(GLOBES_DIR, year)).map((filename, index) =>
+  const folder = path.join(GLOBES_DIR, year);
+  return listImages(folder).map((filename, index) =>
     toPhoto(
       `globes/${year}`,
       filename,
       // Mirrors the runtime fallback in js/app.js. Real captions still live
       // only in js/content.js `photoCaptions`, keyed by filename.
       `${year} Memory #${index + 1} — caption coming soon`,
+      readImageDimensions(path.join(folder, filename)),
     ),
   );
 }
@@ -143,6 +245,7 @@ function collectHeroPhotos() {
       title
         ? `${title} — our favorite Christmas memory`
         : "Our favorite Christmas memory",
+      readImageDimensions(path.join(HERO_DIR, filename)),
     );
   });
 }

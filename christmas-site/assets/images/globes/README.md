@@ -68,24 +68,29 @@ back to `YYYY Memory #N — caption coming soon`, using the year and its 1-based
 position, so new years are never uncaptioned. Edit the line to replace the
 placeholder.
 
-## Sync
+## Adding New Photos
 
-After adding, renaming, or deleting photos, regenerate the manifest from the
-repository root:
+After adding, renaming, or deleting photos in any year folder, regenerate the
+manifest from the repository root:
 
 ```bash
 node christmas-site/scripts/sync-globe-images.js
 ```
 
-That rewrites `christmas-site/js/globe-images.js` (`window.GLOBE_IMAGES` and
-`window.HERO_IMAGES`). Refresh the page to see the change. Empty folders show a
-friendly placeholder instead of a broken image.
+That refreshes `christmas-site/js/globe-images.js` (`window.GLOBE_IMAGES` and
+`window.HERO_IMAGES`) with dimensions and orientations when the image header is
+supported. The gallery automatically chooses its 1, 2, 3, 4, 5, 6, or 7+ photo
+layout. Photos without custom captions show `YYYY Memory #N — caption coming
+soon` until captions are added to `christmas-site/js/content.js`; its optional
+`photoFocus` map can adjust an individual image's focal point without CSS
+changes. Refresh the page to see the update. Empty folders show a friendly
+placeholder instead of a broken image.
 
 The first image in `hero/` (sorted the same way) fills the hero photo frame.
 
 ## Tips
 
 - Keep files under about 500 KB so the page stays quick.
-- Portrait and landscape photos both work; the frames crop with
-  `object-fit: cover`, so keep faces near the centre.
+- Portrait and landscape photos both work; desktop frames use a balanced crop
+  with an upper-center bias. The lightbox always shows the complete image.
 - Two or more photos in a year enable the tap/click-to-enlarge lightbox.
