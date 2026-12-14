@@ -121,6 +121,9 @@ export const SITE_CONTENT = {
   //         case-insensitive, so .JPG and .jpg both work).
   // Value = the caption shown under that photo and inside the enlarged view.
   //
+  // Any photo without an entry (or with a blank one) automatically shows
+  // "YYYY Memory #N — caption coming soon", so new years are never uncaptioned.
+  //
   // After adding a photo, add a line for it here. Re-running
   // `node christmas-site/scripts/sync-globe-images.js` never touches this object.
   // ---------------------------------------------------------------------------
@@ -132,6 +135,13 @@ export const SITE_CONTENT = {
       "photo4-2022.jpg": "2022 Memory #4 — caption coming soon",
       "photo5-2022.jpg": "2022 Memory #5 — caption coming soon",
       "photo6-2022.jpg": "2022 Memory #6 — caption coming soon",
+    },
+    2023: {
+      "photo1-2023.jpg": "2023 Memory #1 — caption coming soon",
+      "photo2-2023.jpg": "2023 Memory #2 — caption coming soon",
+      "photo3-2023.jpg": "2023 Memory #3 — caption coming soon",
+      "photo4-2023.jpg": "2023 Memory #4 — caption coming soon",
+      "photo5-2023.jpg": "2023 Memory #5 — caption coming soon",
     },
   },
   letter: {

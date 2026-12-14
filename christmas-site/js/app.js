@@ -709,15 +709,25 @@ function yearShortLabel(year) {
 /*  Globe photo manifest & lightbox                                           */
 /* -------------------------------------------------------------------------- */
 
+/**
+ * The editable placeholder every globe photo falls back to until its real
+ * caption is written in content.js. Matches 2022's existing wording exactly.
+ */
+function fallbackCaption(yearKey, index) {
+  return `${yearKey} Memory #${index + 1} — caption coming soon`;
+}
+
 /** Keeps only well-formed `{ src, alt, filename }` entries from a manifest. */
 function normalisePhotos(value, yearKey) {
   if (!Array.isArray(value)) return [];
 
   return value
     .filter((photo) => photo && typeof photo.src === "string" && photo.src)
-    .map((photo) => {
+    .map((photo, index) => {
       const filename = photo.filename || photoFilename(photo.src);
-      const caption = captionFor(yearKey, filename);
+      const caption =
+        captionFor(yearKey, filename) ||
+        (yearKey ? fallbackCaption(yearKey, index) : "");
 
       return {
         src: photo.src,
@@ -1039,6 +1049,7 @@ function yearGalleryMarkup(year) {
     <div
       class="year-gallery${photos.length === 1 ? " year-gallery--single" : ""}"
       data-gallery-year="${escapeAttribute(yearKey)}"
+      data-photo-count="${photos.length}"
       role="group"
       aria-label="Photos from ${label}"
     >

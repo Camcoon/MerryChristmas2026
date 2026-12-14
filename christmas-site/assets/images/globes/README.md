@@ -46,6 +46,9 @@ Files are sorted with natural numeric ordering, so `photo10-2022.jpg` sorts
 after `photo9-2022.jpg` — never after `photo1-2022.jpg`. Spaces and special
 characters in filenames still work because the sync script URL-encodes them.
 
+A year with exactly five photos automatically uses an asymmetric 5-tile
+collage on tablets and desktops; phones keep a comfortable single column.
+
 ## Captions
 
 Captions live in `js/content.js` under `photoCaptions`, keyed by the exact
@@ -60,8 +63,10 @@ photoCaptions: {
 },
 ```
 
-Matching is case-insensitive. A photo with no caption shows no caption band;
-delete a line to fall back to the auto-generated alt text.
+Matching is case-insensitive. A photo with no caption (or a blank one) falls
+back to `YYYY Memory #N — caption coming soon`, using the year and its 1-based
+position, so new years are never uncaptioned. Edit the line to replace the
+placeholder.
 
 ## Sync
 

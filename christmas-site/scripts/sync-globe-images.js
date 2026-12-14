@@ -16,6 +16,8 @@
  *
  * Captions are NOT written here — add them to `photoCaptions` in js/content.js,
  * keyed by the exact filename, so re-running this script never overwrites them.
+ * The generated `alt` is only the same "YYYY Memory #N — caption coming soon"
+ * placeholder the app uses until a real caption exists.
  */
 
 import { mkdirSync, readdirSync, writeFileSync } from "node:fs";
@@ -121,10 +123,15 @@ function toPhoto(folder, filename, alt) {
 }
 
 function collectGlobePhotos(year) {
-  return listImages(path.join(GLOBES_DIR, year)).map((filename) => {
-    const title = titleFromFilename(filename);
-    return toPhoto(`globes/${year}`, filename, `${year} — ${title || "Photo"}`);
-  });
+  return listImages(path.join(GLOBES_DIR, year)).map((filename, index) =>
+    toPhoto(
+      `globes/${year}`,
+      filename,
+      // Mirrors the runtime fallback in js/app.js. Real captions still live
+      // only in js/content.js `photoCaptions`, keyed by filename.
+      `${year} Memory #${index + 1} — caption coming soon`,
+    ),
+  );
 }
 
 function collectHeroPhotos() {
